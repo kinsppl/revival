@@ -1,699 +1,335 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Revival in TO — Agreement & Ways of Working</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Surrender Room · companion app prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>/* Kinsperson components (kp-*), copied from the DS3 Components page. Values come from tokens.css. */
+.w{max-width:420px}.g{display:flex;flex-direction:column;gap:12px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kp{font-family:var(--font-sans);color:var(--ink);box-sizing:border-box}
+.kp *,.kp *::before,.kp *::after{box-sizing:border-box}
+.kp-btn{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;width:100%;border-radius:999px;color:var(--ink);font:500 16px/20px var(--font-sans);cursor:pointer;padding:0 24px}
+.kp-btn.dark{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:var(--ink-on-dark);box-shadow:none;backdrop-filter:blur(12px)}
+.kp-btn.sos{background:var(--sos);border:0;color:var(--ink-on-dark);height:60px;font-size:18px;font-weight:600}
+.kp-btn:disabled{opacity:.45;cursor:default}
+.kp-btn img{height:22px;width:auto;display:block}
+.kp-link{display:flex;align-items:center;justify-content:center;height:46px;width:100%;border-radius:var(--radius-input);color:var(--ink);font:500 14px/20px var(--font-sans);cursor:pointer}
+.kp-ib{width:44px;height:44px;border-radius:50%;background:var(--icon-fill);color:var(--ink-on-dark);display:inline-flex;align-items:center;justify-content:center;border:0;box-shadow:var(--shadow-icon);cursor:pointer;flex:none}
+.kp-ib.light{background:linear-gradient(#FBFBFB 0,#F2F2F2 28%,#F6F6F6 62%,#FBFBFB 100%);border:1px solid #EBEBEB;color:var(--ink)}
+.kp-ib.round52{width:52px;height:52px}
+.kp-chip{height:36px;padding:0 14px;border-radius:var(--radius-chip);background:var(--chip);border:1px solid transparent;font:500 13px/18px var(--font-sans);color:var(--ink);white-space:nowrap;cursor:pointer}
+.kp-chip.on{background:var(--brand-tint);border-color:var(--brand);color:var(--brand)}
+.kp-tag{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:13px;font:600 12px/16px var(--font-sans);background:var(--brand-tint);color:var(--brand)}
+.kp-tag.neutral{background:var(--chip);color:var(--muted)}.kp-tag.ok{background:var(--success-tint);color:var(--success)}.kp-tag.wait{background:var(--warning-tint);color:var(--warning)}.kp-tag.bad{background:var(--danger-tint);color:var(--danger)}
+.kp-card{background:var(--surface);box-shadow:var(--shadow-card);border-radius:var(--radius-card);padding:16px}
+.kp-input{height:46px;width:100%;border-radius:var(--radius-input);border:1px solid var(--line);background:var(--white);padding:0 16px;font:400 14px/20px var(--font-sans);color:var(--ink)}
+.kp-input::placeholder{color:var(--muted)}
+.kp-label{font:600 14px/20px var(--font-sans);display:block;margin-bottom:8px}
+.kp-help{font:400 13px/18px var(--font-sans);color:var(--muted);margin-top:6px;display:block}
+.kp-mut{color:var(--muted);font-size:13px}
+.kp-photo{position:relative;border-radius:var(--radius-photo);overflow:hidden;background:var(--photo-ground)}
+.kp-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.kp-heart{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55) linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.95);color:var(--heart);padding:0;cursor:pointer}
+.kp-tabbar{display:flex;justify-content:space-around;padding:8px 12px 22px;background:var(--surface);border-top:1px solid var(--divider)}
+.kp-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;font:500 11px/14px var(--font-sans);color:var(--muted);background:none;border:0;padding:0 4px}
+.kp-tab.on{color:var(--ink);font-weight:600}
+.kp-sheet{background:var(--ground);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.kp-bubble{max-width:78%;padding:10px 14px;border-radius:18px;font:400 14px/20px var(--font-sans)}
+.kp-bubble.me{align-self:flex-end;background:var(--brand);color:var(--ink-on-dark);border-bottom-right-radius:6px}
+.kp-bubble.them{align-self:flex-start;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.08);border-bottom-left-radius:6px}
+.kp-sys{align-self:center;font:400 12px/16px var(--font-sans);color:var(--muted);background:var(--chip);padding:6px 12px;border-radius:12px;text-align:center}
+.kp-row{display:flex;gap:8px;align-items:center}
+.kp-line{display:flex;justify-content:space-between;font:400 14px/20px var(--font-sans)}
+.kp-btn,.kp-link,.kp-ib,.kp-chip{transition:background .15s ease,box-shadow .15s ease,border-color .15s ease}
+.kp-btn.dark:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.kp-btn.sos:hover:not(:disabled){background:#A93226}
+.kp-ib:hover{background:#5C5C5C}
+.kp-ib.light:hover{background:linear-gradient(#F3F3F3 0,#E8E8E8 28%,#EDEDED 62%,#F3F3F3 100%)}
+.kp-chip:hover:not(.on){background:#D8D8DB}
+.kp-btn:focus-visible,.kp-ib:focus-visible,.kp-link:focus-visible,.kp-chip:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.kp-glass{background-image:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.08) 45%,rgba(255,255,255,.42));border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-glass),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.kp-side{width:240px;box-sizing:border-box;padding:28px 20px;display:flex;flex-direction:column;gap:28px;border-right:1px solid var(--divider);background:var(--ground)}
+.kp-nav{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:23px;font:500 15px/20px var(--font-sans);color:var(--ink);text-decoration:none}
+.kp-nav.on{font-weight:600;background-color:var(--surface);background-image:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.08) 45%,rgba(255,255,255,.42));border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-card)}
+.kp-nav:hover:not(.on){background:#E8E8E8}
+.kp-cal{background:var(--white);border-radius:var(--radius-card);padding:16px;width:322px;box-sizing:border-box}
+.kp-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:600 15px/20px var(--font-sans)}
+.kp-cal-grid{display:grid;grid-template-columns:repeat(7,40px);gap:2px 0;justify-items:center}
+.kp-cal-dow{font:500 13px/18px var(--font-sans);color:var(--muted);text-align:center}
+.kp-day{width:40px;height:40px;border-radius:50%;border:1px solid transparent;background:transparent;font:500 14px/20px var(--font-sans);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.kp-day.ok{background:var(--white);border-color:var(--line)}
+.kp-day.ok:hover{background:var(--brand-wash);border-color:var(--brand)}
+.kp-day.today{text-decoration:underline;text-underline-offset:3px}
+.kp-day.on{background:var(--brand-tint);border-color:var(--brand);color:var(--brand);font-weight:600}
+.kp-day:disabled{color:#A8A8AC;cursor:default}
+.kp-wheel{position:relative;background:var(--white);border-radius:var(--radius-card);padding:0 16px;display:flex;justify-content:center;gap:6px;height:200px;box-sizing:border-box}
+.kp-wheel-band{position:absolute;left:10px;right:10px;top:80px;height:40px;border-radius:12px;background:var(--brand-tint);border:1px solid var(--brand);opacity:.7}
+.kp-wheel-col{height:200px;overflow:hidden;position:relative;z-index:1;text-align:center;font:400 17px/40px var(--font-sans);color:var(--ink)}
+.kp-wheel-col .r0{font:600 24px/40px var(--font-sans)}
+.kp-wheel-col .r1{font:400 20px/40px var(--font-sans);opacity:.5}
+.kp-wheel-col .r2{opacity:.25}
+.kp-wheel-col .u{font:500 14px/40px var(--font-sans);margin-left:4px;color:var(--heart)}
+.kp-wheel-fade{position:absolute;left:0;right:0;height:70px;z-index:2;pointer-events:none}
+.kp-wheel-fade.top{top:0;border-radius:20px 20px 0 0;background:linear-gradient(#fff,rgba(255,255,255,0))}
+.kp-wheel-fade.bot{bottom:0;border-radius:0 0 20px 20px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.kp-pin{display:flex;gap:12px}
+.kp-pin-d{width:64px;height:72px;border-radius:16px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:600 32px/40px var(--font-sans);color:var(--ink);padding:0;text-align:center}
+.kp-map{position:relative;border-radius:var(--radius-card);overflow:hidden;background:var(--map-ground)}
+.kp-place{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--divider);color:var(--ink);font-family:var(--font-sans);cursor:pointer;text-align:left}
+.kp-place:hover{background:var(--brand-wash)}
+.kp-place.on{background:var(--brand-tint);border-color:var(--brand)}
+/* buttons: lit, layered pills (from the button study) */
+:root{
+ --lit-neutral-rim:#fff;--lit-neutral-inner-rim:transparent;--lit-neutral-rim-top:2px;--lit-neutral-rim-bottom:1.66px;--lit-neutral-inner-rim-width:0px;
+ --lit-neutral-body:linear-gradient(180deg,#fdfdfd,#fafafa 2%,#f8f8f8 4.5%,#f6f6f6 8.5%,#f4f4f4 13%,#f2f2f2 18%,#f2f2f2 35%,#f4f4f4 43%,#f6f6f6 55%,#f6f6f6 83%,#f8f8f8 92%,#fafafa 96%,#fdfdfd 99%,#fefefe);
+ --lit-neutral-shadow:-1.33px 0 0 -.83px #a0a0a0,1.33px 0 0 -.83px #a0a0a0,0 0 0 .5px #d7d7d7,0px 6.5px 6px .5px #00000004;
+ --button-neutral-ink:#1a1a1a;--button-primary-ink:#fff;--button-info-ink:#4461a5;--button-positive-ink:#fff;--button-warning-ink:#7b6c2c;--button-negative-ink:#fff;
+ --states-bg-hover-inverted:#ffffff29;--states-bg-pressed-inverted:#ffffff14;
+ --info-body:linear-gradient(180deg,#d8e0eeb1 0,#cfd9eaa7 1px,#cad5e8a2 2px,#c7d3e79f 3px,#c5d1e69d 4px,#c3cfe59c 5px,#c1cee59a 6.5px,#c0cde499 8px,#c0cde499 calc(100% - 8px),#c1cee59a calc(100% - 6.5px),#c3cfe59c calc(100% - 5px),#c5d1e69d calc(100% - 4px),#c7d3e79f calc(100% - 3px),#cad5e8a2 calc(100% - 2px),#cfd9eaa7 calc(100% - 1px),#d8e0eeb1 calc(100% - 0px));
+ --info-shadow:-1.33px 0 0 -.83px #3c69beb3,1.33px 0 0 -.83px #3c69beb3,0 0 0 .55px #5082d299,0px 7px 11px .55px #5082d21f;
+ --pos-body:linear-gradient(180deg,#8db38db9 0,#7ba77cb1 1px,#71a173ad 2px,#6c9e6eab 3px,#689b6aaa 4px,#649966a8 5px,#629764a7 6.5px,#5f9561a6 8px,#5f9561a6 calc(100% - 8px),#629764a7 calc(100% - 6.5px),#649966a8 calc(100% - 5px),#689b6aaa calc(100% - 4px),#6c9e6eab calc(100% - 3px),#71a173ad calc(100% - 2px),#7ba77cb1 calc(100% - 1px),#8db38db9 calc(100% - 0px));
+ --pos-shadow:-1.33px 0 0 -.83px #19551ecc,1.33px 0 0 -.83px #19551ecc,0 0 0 .55px #1e5f23b8,0px 7px 11px .55px #1e5f2325;
+ --warn-body:linear-gradient(180deg,#f0edd2a1 0,#ede8c494 1px,#ebe5bc8c 2px,#e9e3b789 3px,#e8e2b486 4px,#e7e1b084 5px,#e7e0ae82 6.5px,#e6dfab80 8px,#e6dfab80 calc(100% - 8px),#e7e0ae82 calc(100% - 6.5px),#e7e1b084 calc(100% - 5px),#e8e2b486 calc(100% - 4px),#e9e3b789 calc(100% - 3px),#ebe5bc8c calc(100% - 2px),#ede8c494 calc(100% - 1px),#f0edd2a1 calc(100% - 0px));
+ --warn-shadow:-1.33px 0 0 -.83px #8c8232b3,1.33px 0 0 -.83px #8c8232b3,0 0 0 .55px #a69e5099,0px 7px 11px .55px #a69e501f;
+ --neg-body:linear-gradient(180deg,#de8172e1 0,#dc7564e3 1px,#da6e5de4 2px,#da6b59e5 3px,#d96956e5 4px,#d96654e5 5px,#d86552e6 6.5px,#d86350e6 8px,#d86350e6 calc(100% - 8px),#d86552e6 calc(100% - 6.5px),#d96654e5 calc(100% - 5px),#d96956e5 calc(100% - 4px),#da6b59e5 calc(100% - 3px),#da6e5de4 calc(100% - 2px),#dc7564e3 calc(100% - 1px),#de8172e1 calc(100% - 0px));
+ --neg-shadow:-1.33px 0 0 -.83px #b42823cc,1.33px 0 0 -.83px #b42823cc,0 0 0 .55px #be322dbf,0px 7px 11px .55px #be322d26;
+}
+.b{--button-ink:var(--button-info-ink);--button-bg:var(--info-body) padding-box;--button-border:0 solid #f5f6fad9;--button-border-y:1px;--button-shadow:var(--info-shadow);
+ --button-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)) padding-box,var(--info-body) padding-box;
+ --button-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)) padding-box,var(--info-body) padding-box;
+ --button-layer-content:none;--button-before-inset:auto;--button-before-bg:transparent;--button-after-inset:auto;--button-after-bg:none;--button-after-hover-bg:var(--button-after-bg);--button-after-press-bg:var(--button-after-bg);
+ --button-radius:1000px;--button-height:40px;--button-padding-h:16px;--button-font-size:14px;--button-gap:6px;--button-min-width:120px;
+ position:relative;isolation:isolate;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--button-gap);height:var(--button-height);min-width:var(--button-min-width);padding:0 var(--button-padding-h);
+ border:var(--button-border);border-top-width:var(--button-border-y);border-bottom-width:var(--button-border-y);border-radius:var(--button-radius);
+ font:500 var(--button-font-size)/1 "Inter",sans-serif;letter-spacing:-.01em;color:var(--button-ink);background:var(--button-bg);box-shadow:var(--button-shadow);cursor:pointer;
+ transition:box-shadow .2s ease,background-image .2s ease,transform .08s ease,color .3s ease;-webkit-user-select:none;user-select:none}
+.b:before,.b:after{content:var(--button-layer-content);position:absolute;border-radius:inherit;z-index:-1;pointer-events:none;transition:background-color .3s ease}
+.b:before{inset:var(--button-before-inset);background-color:var(--button-before-bg)}
+.b:after{inset:var(--button-after-inset);background:var(--button-after-bg)}
+.b:hover,.b.hov{background:var(--button-hover-bg)}.b:hover:after,.b.hov:after{background:var(--button-after-hover-bg)}
+.b:active,.b.prs{background:var(--button-press-bg);transform:scale(.985)}.b:active:after,.b.prs:after{background:var(--button-after-press-bg)}
+.b.compact{--button-min-width:0}
+.b.secondary{--button-ink:var(--button-neutral-ink);--button-bg:var(--lit-neutral-rim);--button-border:0;--button-border-y:0;--button-shadow:var(--lit-neutral-shadow);--button-hover-bg:var(--button-bg);--button-press-bg:var(--button-bg);
+ --button-layer-content:"";--button-before-inset:var(--lit-neutral-rim-top) 0 var(--lit-neutral-rim-bottom);--button-before-bg:var(--lit-neutral-inner-rim);
+ --button-after-inset:calc(var(--lit-neutral-rim-top) + var(--lit-neutral-inner-rim-width)) 0 calc(var(--lit-neutral-rim-bottom) + var(--lit-neutral-inner-rim-width));--button-after-bg:var(--lit-neutral-body);
+ --button-after-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)),var(--lit-neutral-body);--button-after-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)),var(--lit-neutral-body)}
+.b.primary{--button-ink:var(--button-primary-ink);--button-bg:#0d0d0d;--button-border:0;--button-border-y:0;--button-shadow:0 0 0 .5px #404040,0 1.5px 3px #0000000f;--button-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)),#0d0d0d;--button-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)),#0d0d0d}
+.b.tertiary{--button-ink:var(--button-neutral-ink);--button-bg:#00000014;--button-border:0;--button-border-y:0;--button-shadow:none;--button-hover-bg:#0000001f;--button-press-bg:#00000029}
+.b.pos{--button-ink:var(--button-positive-ink);--button-bg:var(--pos-body) padding-box;--button-border:0 solid #c8d9c7d9;--button-shadow:var(--pos-shadow);--button-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)) padding-box,var(--pos-body) padding-box;--button-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)) padding-box,var(--pos-body) padding-box}
+.b.warn{--button-ink:var(--button-warning-ink);--button-bg:var(--warn-body) padding-box;--button-border:0 solid #fbfbf9d9;--button-shadow:var(--warn-shadow);--button-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)) padding-box,var(--warn-body) padding-box;--button-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)) padding-box,var(--warn-body) padding-box}
+.b.neg{--button-ink:var(--button-negative-ink);--button-bg:var(--neg-body) padding-box;--button-border:0 solid #eab8afd9;--button-shadow:var(--neg-shadow);--button-hover-bg:linear-gradient(var(--states-bg-hover-inverted),var(--states-bg-hover-inverted)) padding-box,var(--neg-body) padding-box;--button-press-bg:linear-gradient(var(--states-bg-pressed-inverted),var(--states-bg-pressed-inverted)) padding-box,var(--neg-body) padding-box}
+.b.big{--button-height:48px;--button-font-size:16px;--button-padding-h:24px}
+/* kp-btn = the lit set: default is secondary, .primary is black, .danger is the tinted negative; .kp-link is tertiary */
+.kp-btn{border:0;border-top:2px solid #fff;border-bottom:1.66px solid #fff;background:var(--lit-neutral-body) padding-box;color:#1A1A1A;box-shadow:var(--lit-neutral-shadow);font-weight:500;letter-spacing:-.01em}
+.kp-btn:hover:not(:disabled){background:linear-gradient(#ffffff29,#ffffff29) padding-box,var(--lit-neutral-body) padding-box}
+.kp-btn.primary{border:0;background:#0d0d0d;color:#fff;box-shadow:0 0 0 .5px #404040,0 1.5px 3px #0000000f;font-weight:600}
+.kp-btn.primary:hover:not(:disabled){background:linear-gradient(#ffffff29,#ffffff29),#0d0d0d}
+.kp-btn.danger{border:0;border-top:1px solid #eab8afd9;border-bottom:1px solid #eab8afd9;background:var(--neg-body) padding-box;color:#fff;box-shadow:var(--neg-shadow);font-weight:600}
+.kp-link{background:#00000014;border:0;color:#1A1A1A}.kp-link:hover{background:#0000001f}
+
+/* ===== Kinsppl merge, Dec 2026 =====
+   Today's decisions, merged from the HTML design system (kinsppl/design-system) into this base.
+   Colours and font: background #F2F2F7, white cards, brand black, danger #B02A1B, SOS red only for SOS.
+   SF Pro on Apple devices, Inter everywhere else. No drop shadows anywhere except the neumorphic Lit pill. */
+:root{--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;--ground:#F2F2F7;--surface:#FFFFFF;--brand:#1A1A1A;--danger:#B02A1B;--shadow-card:none;--shadow-icon:none;--shadow-glass:none}
+.kp-card,.kp-ib,.kp-nav.on,.kp-heart,.kp-bubble.them{box-shadow:none}
+
+/* Button: heights 54 large (big), 44 default. Black primary, lit secondary, black text-only, danger #B02A1B.
+   No tertiary (third) button and no white buttons. No drop shadows. */
+.b{--button-height:44px;white-space:nowrap}
+.b,.b.pos,.b.warn{--button-shadow:none}
+.b.big{--button-height:54px}
+.b.secondary{--button-shadow:none}
+.b.primary{--button-shadow:0 0 0 .5px #404040}
+.b.neg{--button-bg:#B02A1B;--button-border:0;--button-border-y:0;--button-shadow:none;--button-ink:#FFFFFF;--button-hover-bg:#9A2417;--button-press-bg:#8C2115}
+.b.text{--button-bg:transparent;--button-border:0;--button-border-y:0;--button-shadow:none;--button-ink:#1A1A1A;--button-min-width:0;--button-hover-bg:transparent;--button-press-bg:transparent;text-decoration:underline;text-underline-offset:3px}
+.kp-btn{box-shadow:none}
+.kp-btn.primary{box-shadow:0 0 0 .5px #404040}
+.kp-btn.danger{background:#B02A1B;border:0;box-shadow:none;color:#fff}
+
+/* Glass pill (Liquid Glass): for anything fixed, sticky, floating or on top of something.
+   Plan B (every browser): grey see-through glass, regular blur. Plan A (Chrome engine): adds bending,
+   switched on by html[data-liquid-glass] after a support check, with the SVG filter #kp-lg-bend.
+   Picked = solid white with dark text. Sizes: small 36, default 41, circle 44, search 53. No drop shadow. */
+.glass-pill{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:41px;padding:0 18px;border-radius:9999px;box-sizing:border-box;border:1px solid rgb(255 255 255 / .16);color:#fff;font:400 17px/1 var(--font-sans);white-space:nowrap;cursor:pointer;background:rgb(36 36 36 / .46);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 1.5px 1.5px 1px rgb(255 255 255 / .55),inset -1px -1px 1px rgb(255 255 255 / .25)}
+html[data-liquid-glass] .glass-pill:not(.sel){backdrop-filter:url(#kp-lg-bend) blur(8px) saturate(140%)}
+html[data-liquid-glass] .glass-pill.search:not(.sel){backdrop-filter:url(#kp-lg-bend-search) blur(8px) saturate(140%)}
+html[data-liquid-glass] .glass-pill.circle:not(.sel){backdrop-filter:url(#kp-lg-bend-circle) blur(8px) saturate(140%)}
+.glass-pill.sel,.glass-pill[aria-pressed="true"]{background:#fff;color:#222;border-color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.glass-pill.small{height:36px;padding:0 14px;font-size:14px}
+.glass-pill.circle{width:44px;height:44px;padding:0}
+.glass-pill.search{height:53px;width:100%;padding:0 8px 0 18px;justify-content:space-between}
+
+/* Lit pill: copied from the HTML design system. The filter size is the neumorphic pill for pills IN the page:
+   not picked sticks out, picked presses in. The only component with drop shadows. */
+.lit-pill {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+  height: 48px; padding: 0 32px; border: 0; border-radius: 9999px; cursor: pointer;
+  font: 600 15px/1 var(--font-sans); letter-spacing: -0.02em; color: #1a1a1a; background: #fff;
+  box-shadow: -1.33px 0 0 -0.83px #a0a0a0, 1.33px 0 0 -0.83px #a0a0a0, 0 0 0 0.5px #d7d7d7;
+  transition: transform 120ms ease;
+}
+.lit-pill::after {
+  content: ""; position: absolute; inset: 2px 0 1.66px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, #fdfdfd, #fafafa 2%, #f8f8f8 4.5%, #f6f6f6 8.5%, #f4f4f4 13%, #f2f2f2 18%, #f2f2f2 35%, #f4f4f4 43%, #f6f6f6 55%, #f6f6f6 83%, #f8f8f8 92%, #fafafa 96%, #fdfdfd 99%, #fefefe);
+}
+  .lit-pill:hover::after { background: linear-gradient(#ffffff29, #ffffff29), linear-gradient(180deg, #fdfdfd, #f2f2f2 18%, #f2f2f2 35%, #f6f6f6 55%, #f6f6f6 83%, #fefefe); }
+.lit-pill:active { transform: scale(0.96); }
+.lit-pill.filter { height: 36px; padding: 0 16px; font-weight: 500; font-size: 14px; }
+.lit-pill[aria-pressed="true"] { color: #fff; background: #8e8e93; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.lit-pill[aria-pressed="true"]::after { background: #8e8e93; }
+.lit-pill.filter{height:46px;padding:0 18px;font:400 17px/1 var(--font-sans);letter-spacing:-.01em;color:#222;background:linear-gradient(180deg,#F1F1F1 0%,#F6F6F6 40%,#FDFDFD 85%,#FEFEFE 100%);box-shadow:inset 0 1px 0 #FBFBFB,0 3px 0 #D5D5D5,0 7px 9px rgb(0 0 0 / .05)}
+.lit-pill.filter::after{display:none}
+.lit-pill.filter[aria-pressed="true"]{color:#222;background:#DFDEDC;box-shadow:inset 0 4px 5px rgb(0 0 0 / .20),inset 0 1px 1px rgb(0 0 0 / .12),0 2px 0 #FCFBF9}
+
+/* Ring button (animated): copied from the HTML design system. Special cases only; never the everyday primary.
+   Needs the ring script in components/RingButton/preview.html. Purple is never the primary. */
+.ws-cta {
+  --ring: conic-gradient(#999, #999);          /* filled in by JS every frame */
+  position: relative; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 999px;
+  color: #1e1e1e;
+  font-family: "Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 600; letter-spacing: -.025em;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(180deg, #f9f9f9 6.19%, #f5f5f5 9.90%, #f4f4f4 12.37%, #f3f3f3 14.85%, #f2f2f2 17.33%, #f1f1f1 19.80%, #efefef 21.04%, #efefef 37.13%, #f1f1f1 38.37%, #f1f1f1 42.08%, #f4f4f4 64.36%, #f4f4f4 81.68%, #f5f5f5 84.16%, #f6f6f6 86.63%, #f8f8f8 90.35%, #f9f9f9 92.82%, #fbfbfb 95.30%, #fbfbfb 100%);
+  box-shadow: 0 4px 9px rgba(0, 0, 0, .035);
+  transition: transform 150ms cubic-bezier(.4, 0, .2, 1);
+}
+.ws-cta::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  padding: 3px;
+  background: var(--ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.ws-cta:active { transform: scale(.95); }
+.ws-cta:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 4px; }
+.ws-cta.cta-lg { height: 48px; padding: 0 24px; font-size: 17px; }
+.ws-cta.cta-md { height: 44px; padding: 0 16px; font-size: 14px; }
+.ws-cta.cta-block { width: 100%; }
+.ws-cta.ws-cta--purple { background: transparent; box-shadow: none; color: #fff; }
+</style><style>/* Generated from the Kinsppl Design System tokens.json. Do not edit by hand. */
+:root{--ground:#F2F2F7;--surface:#FFFFFF;--white:#FFFFFF;--ink:#2B2B2B;--ink-soft:#333333;--muted:#666666;--icon-fill:#707070;--chip:#E4E4E6;--line:#E2E2E2;--divider:#E6E6E6;--brand:#1A1A1A;--brand-tint:#FFFFFF;--brand-wash:#F7F7F7;--photo-ground:#C9CCD8;--success:#1F7A3E;--success-tint:#DDF0E3;--warning:#8A5A00;--warning-tint:#FBEFD2;--danger:#B02A1B;--danger-tint:#F8DEDA;--sos:#C0392B;--sos-wash:#FBEAE7;--ink-on-dark:#FFFFFF;--heart:#1A1A1A;--pin-selected:#000000;--map-ground:#EDEDF0;--map-water:#CFE0F2;--map-park:#DCEBDD;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:28px;--space-gutter:16px;--gutter-desktop:40px;--sidebar-width:240px;--aside-width:360px;--frame-gap:80px;--radius-sm:6px;--radius-photo:14px;--radius-chip:18px;--radius-card-phone:18px;--radius-card:20px;--radius-input:23px;--radius-button:27px;--radius-sheet:28px;--radius-round:50%;--font-sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif}
+.ty-display{font:600 32px/38px var(--font-sans)}
+.ty-state-title{font:600 26px/32px var(--font-sans)}
+.ty-browse-title{font:600 22px/28px var(--font-sans)}
+.ty-screen-title{font:600 20px/26px var(--font-sans)}
+.ty-card-title{font:600 18px/24px var(--font-sans)}
+.ty-section{font:600 15px/20px var(--font-sans)}
+.ty-body{font:400 14px/20px var(--font-sans)}
+.ty-body-strong{font:600 14px/20px var(--font-sans)}
+.ty-caption{font:400 13px/18px var(--font-sans)}
+.ty-small{font:400 12px/16px var(--font-sans)}
+.ty-tab-label{font:500 11px/14px var(--font-sans)}
+.ty-button{font:600 16px/20px var(--font-sans)}
+.ty-stat{font:300 30px/34px var(--font-sans)}
+.ty-timer{font:300 52px/56px var(--font-sans)}
+.ty-photo-name{font:500 26px/28px var(--font-sans)}
+.ty-wheel-selected{font:600 24px/40px var(--font-sans)}
+.ty-pin-digit{font:600 32px/40px var(--font-sans)}
+</style><script>(function(){var u=navigator.userAgent;if(!(/Chrome\//.test(u)&&!/iPhone|iPad|iPod/.test(u)&&window.CSS&&CSS.supports('backdrop-filter','url(#kp-lg-bend)')))return;var SVG='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="kp-lg-bend" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/png;base64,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" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.02" result="b"/><feDisplacementMap in="b" in2="map" scale="0.17" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="kp-lg-bend-search" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/png;base64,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" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.02" result="b"/><feDisplacementMap in="b" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="kp-lg-bend-circle" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/png;base64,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" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.02" result="b"/><feDisplacementMap in="b" in2="map" scale="0.68" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>';function defs(){if(document.getElementById('kp-lg-bend'))return;var d=document.createElement('div');d.innerHTML=SVG;document.body.appendChild(d.firstChild)}function check(){var e=document.querySelector('.glass-pill'),on=true;if(e&&e.offsetWidth){on=Math.abs(e.getBoundingClientRect().width/e.offsetWidth-1)<0.02}document.documentElement.toggleAttribute('data-liquid-glass',on)}function go(){defs();check();setInterval(check,500)}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',go)}else{go()}})();</script>
 <style>
-:root{--bg:#f4f1ec;--card:#fffdf9;--ink:#1d1b19;--mute:#6f6a63;--line:#e3ddd3;--acc:#3b4cca;--acc2:#e8ebff;--glass:rgba(255,255,255,.45);--gb:rgba(255,255,255,.7);--sh:0 10px 40px rgba(30,25,15,.18);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1b1b1f;--ink:#f2efe9;--mute:#9b968d;--line:#2d2d33;--acc:#8c9aff;--acc2:#23264a;--glass:rgba(40,40,48,.45);--gb:rgba(255,255,255,.18);--sh:0 10px 40px rgba(0,0,0,.5);color-scheme:dark}}
-:root[data-theme=dark]{--bg:#121214;--card:#1b1b1f;--ink:#f2efe9;--mute:#9b968d;--line:#2d2d33;--acc:#8c9aff;--acc2:#23264a;--glass:rgba(40,40,48,.45);--gb:rgba(255,255,255,.18);--sh:0 10px 40px rgba(0,0,0,.5);color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);overflow:hidden}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
-.brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
-.brand small{color:var(--mute);font-weight:500;margin-left:6px}
-.tabs{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
-.tabs button,.side button{font:inherit;border:0;background:none;color:var(--mute);cursor:pointer}
-.tabs button{padding:6px 16px;border-radius:999px;font-weight:600;font-size:14px}
-.tabs button.on{background:var(--acc);color:#fff}
-.wrap{flex:1;display:flex;min-height:0}
-.side{width:210px;padding:16px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.side h6{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0 10px 6px}
-.side button{text-align:left;padding:10px 12px;border-radius:12px;font-weight:600;font-size:15px}
-.side button.on{background:var(--acc2);color:var(--acc)}
-main{flex:1;position:relative;min-width:0;min-height:0}
-.slide{position:absolute;inset:0;overflow:auto;padding:28px 28px 120px;display:none}
-.slide.on{display:flex;animation:in .35s ease}
-@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-.card{margin:auto;width:100%;max-width:820px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,52px);box-shadow:0 2px 0 var(--line)}
-.k{color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
-.card h1{font-size:clamp(28px,6vw,50px);line-height:1.08;letter-spacing:-.03em}
-.card h2{font-size:clamp(22px,4.2vw,34px);line-height:1.15;letter-spacing:-.02em;margin-bottom:14px}
-.card p{color:var(--mute);margin-bottom:10px;font-size:clamp(15px,2.2vw,18px)}
-.card ul{list-style:none;padding:0;display:grid;gap:8px;margin-top:8px}
-.card li{padding:10px 14px;background:var(--bg);border-radius:12px;font-size:clamp(14px,2.1vw,17px);border-left:3px solid var(--acc)}
-.card li b{color:var(--acc)}
-.quote{margin-top:18px;font-style:italic;color:var(--acc);font-weight:600}
-.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px}
-.sig div{border-bottom:1.5px solid var(--ink);padding-top:34px;font-size:13px;color:var(--mute)}
-.sig span{display:block;color:var(--ink);font-weight:600;font-size:15px;order:2}
-.doc{position:absolute;inset:0;overflow:auto;padding:28px 16px 60px;display:none}
-.paper{max-width:780px;margin:0 auto;background:var(--card);border:1px solid var(--line);padding:clamp(22px,6vw,64px);font-family:Georgia,"Times New Roman",serif;box-shadow:var(--sh)}
-.paper h1{font-size:clamp(24px,5vw,34px);text-align:center;margin-bottom:4px;letter-spacing:-.01em}
-.paper .st{text-align:center;color:var(--mute);font-size:14px;margin-bottom:28px;font-style:italic}
-.paper h3{font-size:17px;margin:26px 0 8px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:4px}
-.paper p,.paper li{font-size:16px;margin-bottom:8px}
-.paper ul{padding-left:22px;margin-bottom:8px}
-.paper .sig div{font-family:inherit}
-#pill{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:var(--sh),inset 0 1px 1px var(--gb),inset 0 -1px 1px rgba(0,0,0,.05);z-index:10}
-#pill button{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .1s}
-#pill button:hover{background:var(--gb)}#pill button:active{transform:scale(.9)}#pill button:disabled{opacity:.3;cursor:default}
-#pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#cnt{min-width:76px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;padding:8px 6px;border-radius:999px;font-size:15px}
-#cnt input{width:44px;font:inherit;text-align:center;border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);outline:none}
-.sep{width:1px;height:22px;background:var(--gb);margin:0 2px}
-.hide{display:none!important}
-@media(max-width:760px){
-.wrap{flex-direction:column}
-.side{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto}
-.side h6{display:none}.side button{white-space:nowrap;padding:8px 14px}
-.slide{padding:16px 14px 110px}.brand small{display:none}header{padding:8px 12px}
-}
-
-.cta{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:9px 18px;background:var(--acc);color:#fff;cursor:pointer;white-space:nowrap}
-.ghost{font:inherit;font-weight:600;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:9px 18px;cursor:pointer}
-#dn{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:none;place-items:center;border:1px solid var(--gb);background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:var(--sh),inset 0 1px 1px var(--gb);color:var(--ink);cursor:pointer;z-index:10}
-#dn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:30}.ov.on{display:flex}
-.sheet{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:up .3s ease}
-@keyframes up{from{transform:translateY(100%)}}
-.sheet h2{font-size:24px;margin-bottom:4px}.sheet .mu{color:var(--mute);font-size:14px;margin-bottom:12px}
-.sheet label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:12px;text-transform:uppercase;letter-spacing:.06em}
-.sheet input,.sheet select{width:100%;font:inherit;font-size:16px;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-.sheet .chk{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}.sheet .chk input{width:auto;margin:0}
-.seg{display:flex;gap:6px;margin:12px 0 6px}.seg button{flex:1}.seg .on{background:var(--acc2);color:var(--acc);border-color:var(--acc)}
-#pad{width:100%;height:150px;background:#fff;border:1px dashed var(--mute);border-radius:12px;touch-action:none;display:block}
-.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.row .cta{flex:1}.err{color:#d33;font-size:14px;margin-top:8px}
-.sig img{background:#fff;border-radius:6px;height:56px;display:block;margin-bottom:-6px}
-@media(max-width:560px){.brand{display:none}header{justify-content:space-between}}
-.paper h2{font-size:20px;text-align:center;margin:40px 0 6px;letter-spacing:.06em}.paper h4{font-size:16px;margin:16px 0 4px}
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-</head>
-<body>
-<header><div class="brand">Revival in TO<small>Working draft</small></div>
-<nav class="tabs"><button id="tp" class="on">Presentation</button><button id="td">Document</button></nav><button class="cta" onclick="openSheet()">Sign &amp; fill</button></header>
-<div class="wrap">
-<aside class="side"><h6>Section</h6><button id="da" class="on">Agreement</button><button id="dw">Ways of Working</button></aside>
-<main id="m"><div id="slides"></div><div class="doc" id="doc"></div></main>
-</div>
-<div id="pill"><button id="rs" title="Back to first slide" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><span class="sep"></span><button id="pv" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div id="cnt" title="Tap to jump to a slide"></div><button id="nx" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
-<button id="dn" aria-label="Scroll"></button>
-<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--ground);font-family:var(--font-sans);color:var(--ink);display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:14px 12px 6px;max-width:900px}
+.bar button{font:500 12px/16px var(--font-sans);border:0;border-radius:999px;padding:6px 10px;background:var(--surface);color:var(--muted);cursor:pointer}.bar button.on{background:var(--brand);color:#fff}
+.phone{width:390px;height:min(844px,calc(100vh - 80px));min-height:640px;background:var(--ground);border-radius:44px;overflow:hidden;overflow:clip;position:relative;outline:10px solid #1A1A1A;margin:14px 0 30px}
+@media (max-width:500px){.bar{display:none}.phone{width:100%;height:100dvh;min-height:0;border-radius:0;outline:0;margin:0}}
+.scr{position:absolute;inset:0;padding:max(48px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));display:none;flex-direction:column;gap:12px;overflow:hidden;overflow:clip}.scr.on{display:flex;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex:none}.bk{background:rgb(36 36 36 / .46)}
+h1{margin:0}p{margin:0}.mut{color:var(--muted)}.c{text-align:center}.w{width:100%}.sb{justify-content:space-between}
+.txt{display:flex;flex-direction:column;gap:6px;align-items:inherit;flex:none}.txt.c{align-items:center}
+.row{display:flex;align-items:center;gap:12px}.b{flex:none}.b.text{gap:6px;align-self:center}
+.kp-card{border:0;font:inherit;color:inherit;width:100%;flex:none;text-align:left}button.kp-card{cursor:pointer}button.kp-card:active{opacity:.7}
+.line{display:flex;align-items:center;gap:12px;padding:12px 14px}.tx{display:flex;flex-direction:column;flex:1;min-width:0}.ico{display:flex}
+.art{position:relative;flex:1 1 0;min-height:90px;border-radius:var(--radius-photo);background:center/cover no-repeat}.art.contain{background-size:contain;max-height:220px}
+.code{letter-spacing:.3em}.team{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px}.minis{display:flex;gap:18px}
+.mini,.av{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}.mini .avc{width:44px;height:44px}
+.avc{width:64px;height:64px;border-radius:50%;background:var(--ground);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.2s}.av .avc{background:var(--surface)}
+.ck{position:absolute;top:calc(100% - 38px);right:-4px;width:22px;height:22px;border-radius:50%;background:var(--surface);display:none;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px var(--line)}.mini .ck{top:26px}
+.ok .ck{display:flex}.ok .avc{background:var(--brand)!important;color:#fff}
+.dots{display:flex;justify-content:center;gap:10px;flex:none}.dot{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:600 13px/1 var(--font-sans);background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);flex:none}.dot.on{background:var(--brand);color:#fff;box-shadow:none}
+.stages{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;justify-content:center}.stage{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:48px;flex:1 1 0;max-height:64px}.stage.open{box-shadow:inset 0 0 0 1.5px var(--brand)}.lk{display:flex;width:30px;justify-content:center;color:var(--muted)}
+.cam{overflow:hidden}.frame{position:absolute;inset:18% 15%;border:3px solid #fff;border-radius:16px}.found{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);opacity:0;transition:opacity .2s}.cam.ok .found{opacity:1}.cam.ok .frame{box-shadow:0 0 0 9999px rgb(0 0 0 / .25)}
+.shutter{width:64px;height:64px;border-radius:50%;border:4px solid var(--brand);background:var(--brand);box-shadow:inset 0 0 0 4px #fff;cursor:pointer;flex:none}.shutter:active{transform:scale(.94)}
+.hold-grid{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-content:center;row-gap:clamp(20px,8vh,70px);justify-items:center}
+.center{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-58px 0 0 -48px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;overflow:hidden}.ringfill{position:absolute;inset:0;background:conic-gradient(var(--brand) calc(var(--p,0)*1turn),transparent 0)}.center .ic{position:relative;width:78px;height:78px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center}.center.done .ic{background:var(--brand);color:#fff}
+#holdbtn{user-select:none;-webkit-user-select:none;touch-action:none}
+.coin{width:56px;height:42px;background:center/contain no-repeat}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.grow2{flex:1 1 0;min-height:110px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.hearts{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}.heart{border:0;background:none;color:var(--chip);cursor:pointer;padding:2px}.heart.on{color:var(--heart)}
+.b[disabled]{opacity:.45;pointer-events:none}
+.scrim{position:absolute;inset:0;background:rgb(0 0 0 / .32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;max-height:85%;overflow-y:auto;padding-bottom:max(28px,env(safe-area-inset-bottom))}.sheet.on{transform:none;visibility:visible;transition:transform .25s ease}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center;margin-top:-8px}.x{font-size:24px;line-height:1}
+.kv{display:flex;justify-content:space-between;padding:6px 0;font:400 14px/20px var(--font-sans)}
+.ta{width:100%;border:0;border-radius:14px;background:var(--surface);padding:12px;font:400 16px/22px var(--font-sans);color:var(--ink);resize:none;outline:none}
+</style></head><body>
+<div class="bar" id="bar"><button data-j="0">1. Check-in</button><button data-j="1">2. Team sync</button><button data-j="2">3. Journey map</button><button data-j="3">4. Scan</button><button data-j="4">5. Hold together</button><button data-j="5">6. Milestone</button><button data-j="6">7. Summary</button><button data-j="7">8. Share</button></div>
+<div class="phone" id="phone"><section class="scr on" data-n="0" aria-label="Check-in"><div class="top"><span class="ty-section">Kinsppl</span><span class="ty-caption mut">Room A</span><span style="width:44px"></span></div>
+<div class="art" style="background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23D9D9DE%22/%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23C9C9D0%22/%3E%3Cpath%20d%3D%22M0%20230%20Q120%20150%20200%20170%20Q290%20140%20400%20220%20V300%20H0Z%22%20fill%3D%22%23B5B5BC%22/%3E%3Cpath%20d%3D%22M0%20260%20Q160%20210%20400%20255%20V300%20H0Z%22%20fill%3D%22%237E7E87%22/%3E%3Crect%20x%3D%22196%22%20y%3D%2290%22%20width%3D%228%22%20height%3D%2270%22%20fill%3D%22%2355555E%22/%3E%3Crect%20x%3D%22180%22%20y%3D%22108%22%20width%3D%2240%22%20height%3D%228%22%20fill%3D%22%2355555E%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22120%22%20r%3D%2260%22%20fill%3D%22%23fff%22%20opacity%3D%22.25%22/%3E%3C/svg%3E')"><span class="glass-pill small" style="position:absolute;left:12px;bottom:12px">The Surrender Room</span></div>
+<div class="txt"><h1 class="ty-state-title">Begin your journey</h1><p class="ty-body mut">Solve clues, work together, and explore what it means to surrender to God.</p></div>
+<button class="kp-card line" onclick="openSheet('booking')"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="tx"><span class="ty-body-strong">Booking confirmed</span><span class="ty-caption mut">Today, 7:15 pm · Room A · Team Grace (4)</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<button class="b primary big w" onclick="go(1)">Start journey</button></section><section class="scr" data-n="1" aria-label="Team sync"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Step 2 of 8</span><span style="width:44px"></span></div>
+<div class="txt c"><h1 class="ty-state-title">Connect your team</h1><p class="ty-body mut">Link everyone's phones to the same journey.</p></div>
+<div class="art" style="background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23EDEDF0%22/%3E%3Crect%20x%3D%22110%22%20y%3D%2270%22%20width%3D%2270%22%20height%3D%22130%22%20rx%3D%2212%22%20fill%3D%22%23B5B5BC%22%20transform%3D%22rotate%28-10%20145%20135%29%22/%3E%3Crect%20x%3D%22220%22%20y%3D%2270%22%20width%3D%2270%22%20height%3D%22130%22%20rx%3D%2212%22%20fill%3D%22%23B5B5BC%22%20transform%3D%22rotate%2810%20255%20135%29%22/%3E%3Crect%20x%3D%22160%22%20y%3D%2255%22%20width%3D%2280%22%20height%3D%22150%22%20rx%3D%2214%22%20fill%3D%22%23EDEDF0%22%20stroke%3D%22%237E7E87%22%20stroke-width%3D%224%22/%3E%3C/svg%3E')"></div>
+<div class="kp-card"><div class="ty-caption mut">Your join code</div><div class="row sb"><span class="ty-display code">SR742</span><button class="b secondary compact" id="copybtn" onclick="copyCode()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span>Copy</span></button></div></div>
+<button class="kp-card team" onclick="openSheet('team')"><span class="minis"><div class="mini" data-i="0"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Alex</span></div><div class="mini" data-i="1"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Jamie</span></div><div class="mini" data-i="2"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Taylor</span></div><div class="mini" data-i="3"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Morgan</span></div></span><span class="ty-caption mut" id="teamstat">Waiting for your team…</span></button>
+<button class="b primary big w" id="joinbtn" onclick="go(1)" disabled>Waiting for your team…</button></section><section class="scr" data-n="2" aria-label="Journey map"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Step 3 of 8</span><span style="width:44px"></span></div>
+<div class="txt c"><h1 class="ty-state-title">Your journey</h1><p class="ty-body mut">5 stages of letting go, trusting and surrendering to God.</p></div>
+<div class="dots"><span class="dot on">1</span><span class="dot">2</span><span class="dot">3</span><span class="dot">4</span><span class="dot">5</span></div><div class="stages"><button class="kp-card stage open" onclick="go(1)"><span class="dot on">1</span><span class="tx"><span class="ty-body-strong">The Weight</span><span class="ty-caption mut">Up next · Tap to begin</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="kp-card stage" onclick="openSheet('locked')"><span class="lk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="ty-body mut">2. The Search</span></button><button class="kp-card stage" onclick="openSheet('locked')"><span class="lk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="ty-body mut">3. The Choice</span></button><button class="kp-card stage" onclick="openSheet('locked')"><span class="lk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="ty-body mut">4. The Trust</span></button><button class="kp-card stage" onclick="openSheet('locked')"><span class="lk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="ty-body mut">5. The Surrender</span></button></div>
+<div class="ty-caption mut c">Team Grace (4) · All ready</div></section><section class="scr" data-n="3" aria-label="Scan"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Stage 1 of 5 · Clue 1 of 3</span><span style="width:44px"></span></div>
+<div class="txt c"><span class="kp-tag neutral">Room 1 · The Weight</span><h1 class="ty-state-title">Scan the symbol</h1><p class="ty-body mut">Find the hidden symbol in the room and scan it.</p></div>
+<div class="art cam" id="cam" style="background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23D9D9DE%22/%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%239A9AA2%22/%3E%3Cpath%20d%3D%22M0%20100%20H400%20M0%20200%20H400%20M100%200%20V100%20M300%200%20V100%20M200%20100%20V200%20M60%20200%20V300%20M260%20200%20V300%22%20stroke%3D%22%238A8A92%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M110%20150%20Q200%2080%20290%20150%20Q200%20220%20110%20150%20Z%20M290%20150%20l40%20-30%20M290%20150%20l40%2030%22%20fill%3D%22none%22%20stroke%3D%22%2355555E%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E')"><div class="frame"></div><span class="glass-pill small found">Symbol found</span></div>
+<div class="row sb"><button class="b text" onclick="openSheet('hint')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button><button class="shutter" id="shutter" onclick="scan()" aria-label="Scan"></button><span style="width:64px"></span></div>
+<button class="b primary big w" id="scannext" onclick="go(1)" disabled>Scan the symbol to continue</button></section><section class="scr" data-n="4" aria-label="Hold together"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Stage 1 of 5</span><span style="width:44px"></span></div>
+<div class="txt c"><h1 class="ty-state-title">Activate together</h1><p class="ty-body mut">Everyone holds at the same time to unlock the next part of the room.</p></div>
+<div class="hold-grid"><div class="av"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Alex</span></div><div class="av"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Jamie</span></div><div class="av"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Taylor</span></div><div class="av"><span class="avc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="ty-small mut">Morgan</span></div><div class="center" id="ring"><span class="ringfill" id="ringfill"></span><span class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></div></div>
+<button class="b text" onclick="openSheet('room')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>What happens in the room?</span></button>
+<button class="b primary big w" id="holdbtn">Press and hold (3s)</button></section><section class="scr" data-n="5" aria-label="Milestone"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Stage 1 complete</span><span style="width:44px"></span></div>
+<div class="txt c"><h1 class="ty-state-title">Milestone unlocked</h1><p class="ty-body mut">You released what was weighing you down and chose to trust God.</p></div>
+<div class="art contain" style="background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cpath%20d%3D%22M100%2018%20L168%2044%20V100%20Q168%20150%20100%20182%20Q32%20150%2032%20100%20V44%20Z%22%20fill%3D%22%23B5B5BC%22%20stroke%3D%22%237E7E87%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2295%22%20y%3D%2262%22%20width%3D%2210%22%20height%3D%2256%22%20fill%3D%22%2355555E%22/%3E%3Crect%20x%3D%2280%22%20y%3D%2276%22%20width%3D%2240%22%20height%3D%2210%22%20fill%3D%22%2355555E%22/%3E%3Cpath%20d%3D%22M60%20128%20Q100%20112%20140%20128%22%20stroke%3D%22%237E7E87%22%20stroke-width%3D%224%22%20fill%3D%22none%22/%3E%3C/svg%3E')"></div>
+<div class="c"><div class="ty-card-title">The Surrenderer</div><button class="b text" onclick="openSheet('badge')">What this badge means</button></div>
+<div class="kp-card row" style="justify-content:center"><span class="coin" style="background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2060%22%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2234%22%20rx%3D%2222%22%20ry%3D%2222%22%20fill%3D%22%23B5B5BC%22%20stroke%3D%22%237E7E87%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2228%22%20rx%3D%2222%22%20ry%3D%2222%22%20fill%3D%22%23EDEDF0%22%20stroke%3D%22%237E7E87%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M50%2018%20v20%20M42%2026%20h16%22%20stroke%3D%22%237E7E87%22%20stroke-width%3D%223%22/%3E%3C/svg%3E')"></span><span class="ty-stat">+150</span><span class="ty-caption mut">Kins Coins</span></div>
+<button class="b primary big w" onclick="go(1)">Continue</button></section><section class="scr" data-n="6" aria-label="Summary"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Step 7 of 8</span><span style="width:44px"></span></div>
+<div class="art" style="background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23D9D9DE%22/%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23C9C9D0%22/%3E%3Cpath%20d%3D%22M0%20230%20Q120%20150%20200%20170%20Q290%20140%20400%20220%20V300%20H0Z%22%20fill%3D%22%23B5B5BC%22/%3E%3Cpath%20d%3D%22M0%20260%20Q160%20210%20400%20255%20V300%20H0Z%22%20fill%3D%22%237E7E87%22/%3E%3Crect%20x%3D%22196%22%20y%3D%2290%22%20width%3D%228%22%20height%3D%2270%22%20fill%3D%22%2355555E%22/%3E%3Crect%20x%3D%22180%22%20y%3D%22108%22%20width%3D%2240%22%20height%3D%228%22%20fill%3D%22%2355555E%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22120%22%20r%3D%2260%22%20fill%3D%22%23fff%22%20opacity%3D%22.25%22/%3E%3C/svg%3E')"></div>
+<div class="txt c"><h1 class="ty-state-title">Your journey summary</h1><p class="ty-body mut">What you experienced and did together.</p></div>
+<div class="kp-card"><div class="row sb"><span class="ty-body-strong">Rooms completed</span><span class="ty-body">5 of 5</span></div><div class="chips"><span class="kp-tag neutral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Released the weight</span><span class="kp-tag neutral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Chose to trust</span><span class="kp-tag neutral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Teamwork</span></div></div>
+<button class="kp-card line" onclick="openSheet('reflect')"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><span class="tx"><span class="ty-body-strong">My reflection</span><span class="ty-caption mut" id="refsub">Private · Tap to write</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<button class="b primary big w" onclick="go(1)">Continue</button></section><section class="scr" data-n="7" aria-label="Share"><div class="top"><button class="glass-pill circle bk" onclick="go(-1)" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><span class="ty-caption mut">Step 8 of 8</span><span style="width:44px"></span></div>
+<div class="txt c"><h1 class="ty-state-title">Share and keep growing</h1><p class="ty-body mut">Encourage others and earn more Kins Coins.</p></div>
+<div class="kp-card c grow2"><div class="ty-section">How would you rate it?</div><div class="hearts"><button class="heart" data-v="1" aria-label="1 of 5"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.8 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.4 4.4 6.7C19.5 15.9 12 20.5 12 20.5z"/></svg></button><button class="heart" data-v="2" aria-label="2 of 5"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.8 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.4 4.4 6.7C19.5 15.9 12 20.5 12 20.5z"/></svg></button><button class="heart" data-v="3" aria-label="3 of 5"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.8 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.4 4.4 6.7C19.5 15.9 12 20.5 12 20.5z"/></svg></button><button class="heart" data-v="4" aria-label="4 of 5"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.8 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.4 4.4 6.7C19.5 15.9 12 20.5 12 20.5z"/></svg></button><button class="heart" data-v="5" aria-label="5 of 5"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.8 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.4 4.4 6.7C19.5 15.9 12 20.5 12 20.5z"/></svg></button></div><div class="ty-caption mut" id="ratemsg">Tap a heart</div></div>
+<button class="kp-card line" onclick="openSheet('testimonial')"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><span class="tx"><span class="ty-body-strong">Leave a testimonial</span><span class="ty-caption mut">Tell others what it was like</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<button class="kp-card line" onclick="openSheet('reel')"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><span class="tx"><span class="ty-body-strong">Post a reel to Instagram</span><span class="ty-caption mut">More coins as views grow</span></span><span class="kp-tag neutral">+50</span></button>
+<div class="row" style="gap:8px"><button class="b secondary big" style="flex:1" onclick="go(-99)">Start again</button><button class="b primary big" style="flex:1" onclick="openSheet('reel')">Share</button></div></section><div class="scrim" id="scrim" onclick="closeSheet()"></div><div class="kp-sheet sheet" id="sh-booking" role="dialog" aria-modal="true" aria-label="Your booking"><span class="grab"></span><div class="row sb"><span class="ty-card-title">Your booking</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="kp-card"><div class="kv"><span class="mut">Date</span><span>Today</span></div><div class="kv"><span class="mut">Time</span><span>7:15 pm · 20 minutes</span></div><div class="kv"><span class="mut">Room</span><span>Room A</span></div><div class="kv"><span class="mut">Cost</span><span>Free</span></div></div>
+<div class="kp-card"><div class="ty-section" style="margin-bottom:6px">Team Grace (4)</div><div class="kv"><span>Alex (You)</span><span class="mut">Organizer</span></div><div class="kv"><span>Jamie</span><span class="mut">Joined</span></div><div class="kv"><span>Taylor</span><span class="mut">Joined</span></div><div class="kv"><span>Morgan</span><span class="mut">Joined</span></div></div></div><div class="kp-sheet sheet" id="sh-team" role="dialog" aria-modal="true" aria-label="Team Grace (4)"><span class="grab"></span><div class="row sb"><span class="ty-card-title">Team Grace (4)</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="kp-card line"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="tx"><span class="ty-body-strong">Alex (You)</span><span class="ty-caption mut">Organizer</span></span></div><div class="kp-card line"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="tx"><span class="ty-body-strong">Jamie</span><span class="ty-caption mut">Joined with code SR742</span></span></div><div class="kp-card line"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="tx"><span class="ty-body-strong">Taylor</span><span class="ty-caption mut">Joined with code SR742</span></span></div><div class="kp-card line"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="tx"><span class="ty-body-strong">Morgan</span><span class="ty-caption mut">Joined with code SR742</span></span></div></div><div class="kp-sheet sheet" id="sh-locked" role="dialog" aria-modal="true" aria-label="Locked for now"><span class="grab"></span><div class="row sb"><span class="ty-card-title">Locked for now</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><p class="ty-body">Each stage opens when your team finishes the one before it. Start with The Weight.</p><button class="b primary big w" onclick="closeSheet();go(1)">Start The Weight</button></div><div class="kp-sheet sheet" id="sh-hint" role="dialog" aria-modal="true" aria-label="Hint"><span class="grab"></span><div class="row sb"><span class="ty-card-title">Hint</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><p class="ty-body">Look near the door frame. The symbol is low, about knee height.</p><button class="b secondary big w" onclick="closeSheet()">Got it</button></div><div class="kp-sheet sheet" id="sh-room" role="dialog" aria-modal="true" aria-label="What happens in the room"><span class="grab"></span><div class="row sb"><span class="ty-card-title">What happens in the room</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><p class="ty-body">When everyone holds together, the room answers: the lights change, a sound plays, or a door to the next stage opens.</p><button class="b secondary big w" onclick="closeSheet()">Got it</button></div><div class="kp-sheet sheet" id="sh-badge" role="dialog" aria-modal="true" aria-label="The Surrenderer"><span class="grab"></span><div class="row sb"><span class="ty-card-title">The Surrenderer</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><p class="ty-body">Earned by letting go of a weight you carried in. It stays in your collection, with the date and your team.</p><button class="b secondary big w" onclick="closeSheet()">Got it</button></div><div class="kp-sheet sheet" id="sh-reflect" role="dialog" aria-modal="true" aria-label="My reflection"><span class="grab"></span><div class="row sb"><span class="ty-card-title">My reflection</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><p class="ty-caption mut">Only you can see this.</p><textarea class="ta" id="reftext" rows="5" placeholder="What did God invite you to release, trust or do differently?"></textarea><button class="b primary big w" onclick="saveRef()">Save</button></div><div class="kp-sheet sheet" id="sh-testimonial" role="dialog" aria-modal="true" aria-label="Leave a testimonial"><span class="grab"></span><div class="row sb"><span class="ty-card-title">Leave a testimonial</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><textarea class="ta" id="testi" rows="5" placeholder="What would you tell a friend about tonight?"></textarea><button class="b primary big w" onclick="sendTesti()">Send</button></div><div class="kp-sheet sheet" id="sh-reel" role="dialog" aria-modal="true" aria-label="Post a reel"><span class="grab"></span><div class="row sb"><span class="ty-card-title">Post a reel</span><button class="glass-pill circle sel x" onclick="closeSheet()" aria-label="Close">&times;</button></div><p class="ty-body">Post a short video of your night and tag Kinsppl. You get 50 Kins Coins, plus more as it reaches new view milestones.</p><div class="kp-card"><div class="kv"><span class="mut">For posting</span><span>+50 coins</span></div><div class="kv"><span class="mut">Every 1,000 views</span><span>+25 coins</span></div></div><button class="b primary big w" onclick="this.textContent='Opening Instagram…';setTimeout(closeSheet,900)">Open Instagram</button></div></div>
 <script>
-const $=s=>document.querySelector(s);
-const D={
-a:{name:'Collaborative Participation & Mutual Support Agreement',sub:'Preliminary working draft · Discussion only, subject to mutual agreement and legal review',
-q:'How can I help you, and how can you help me?',
-s:[
-{k:'Article 1',t:'Parties & Definitions',p:['Proposed between the parties below for the venture Revival in TO (working name). Legal entity and other founders: to be determined.'],l:['<b>CG Chen</b> — Co-Founder & Chief Executive Officer (proposed)','<b>Jaywhy Kim</b> — Angel Designer','<b>Angel Designer</b>: contributes design expertise, strategic guidance, design thinking and hands-on design support','The Angel Designer role is independent of any separate Co-Founder designation']},
-{k:'Article 2',t:'Purpose & Vision',p:['Revival in TO is envisioned as a community-focused initiative. Mission, objectives and operating model will be set by the parties. The parties intend to combine complementary skills, networks and resources to grow it.'],l:['Community development and engagement','Programs, products, services or experiences','Partnerships and collaborations','Fundraising, grants and sponsorships']},
-{k:'Article 3.1',t:'CG Chen — Co-Founder & CEO',p:['Leads the venture and oversees overall direction and activities. Specific authority will be established as the venture develops.'],l:['Defines mission and strategy','Leads organisation and operations','Manages partners, stakeholders and the founding team','Oversees fundraising, grants, sponsorships and financial planning','Represents the venture externally']},
-{k:'Article 3.2',t:'Jaywhy Kim — Angel Designer',p:['Comparable to an angel investor, except the primary contribution is design expertise rather than cash. Contributions are not restricted to a fixed set of deliverables.'],l:['<b>Design:</b> strategic guidance, design thinking, hands-on work, creative direction','<b>Networks:</b> introductions to partners, collaborators and supporters','<b>Funding:</b> grants, sponsors, proposals and fundraising input','<b>Knowledge:</b> expertise, tools, resources and insights']},
-{k:'Article 4',t:'Mutual Support & Reciprocity',p:['Contributions are flexible and need not be measured in hours or money. Recognition may take different forms; there is no automatic entitlement unless separately agreed.'],l:['Equity or ownership, where legally applicable','Salary or other compensation','Bartering or reciprocal professional support','Access to networks, resources and opportunities','Specific financial or ownership commitments are documented separately']},
-{k:'Articles 5, 12 & 13',t:'Compensation & Structure',p:['Arrangements stay preliminary until agreed and documented. No equity percentage or salary is set by this draft.'],l:['<b>For-profit:</b> equity may be considered for design expertise and services; percentage, valuation, vesting and rights documented separately','<b>Nonprofit:</b> salary or service compensation subject to funding, grant conditions, approved budgets and conflict-of-interest rules; no ownership distributions','Personal loans or investments create no ownership or repayment rights unless documented','Reasonable, documented expenses may be reimbursed']},
-{k:'Articles 6–8',t:'Time, Decisions & Funding',p:['Participation is flexible: no full-time commitment or fixed weekly hours.'],l:['CEO oversees ordinary operational decisions','Angel Designer joins strategic discussions, especially design, innovation, partnerships and business development','Major matters (mission, founders, financing, structure, sale, IP) need agreed approval','Disagreements: good-faith discussion, then optional mediation','Funding may include revenue, grants, donations, sponsorships, investments; no party guarantees funding results']},
-{k:'Articles 9 & 10',t:'Intellectual Property & Confidentiality',p:['Venture IP and design work follow separate written agreements. Pre-existing tools, templates and methods remain with their owner, licensed where used by the venture.'],l:['Respect third-party licences, fonts, images and open-source terms','Confidential: plans, financials, designs, partner and grant information, internal communications','Exceptions: public, previously known, independently developed or legally required information','Confidentiality continues after participation ends']},
-{k:'Articles 11, 14–16',t:'Departure, Records & General',p:['A party may leave with reasonable notice. Outstanding compensation, equity, IP and expenses follow the applicable agreements.'],l:['Open communication; material commitments in writing','Notices by agreed email; disputes by good-faith talks then mediation','Governed by Ontario and applicable Canadian law, subject to legal review','Amendments in writing; e-signatures permitted','Each party may seek independent legal, financial and tax advice']},
-{k:'Schedules A / B',t:'Selected Structure',p:['Only one schedule will be completed once the structure is chosen.'],l:['☐ <b>Schedule A</b> — For-profit corporation: shareholders, equity, vesting, dividends, exit','☐ <b>Schedule B</b> — Nonprofit: governance, compensation, grants, assets, dissolution','Entity name, jurisdiction, number and effective date: <b>to be completed</b>']},
-{k:'Signatures',t:'Signatures',sig:1,p:['Signed once finalised and reviewed. Dates and legal names to be completed.']}
-]},
-w:{name:'Ways of Working Profile',sub:'Individual working profile · Jaywhy Kim, Angel Designer',
-q:'Create what doesn’t exist. Challenge what is obvious. Seek the truth. Take ownership. Let faith lead.',
-s:[
-{k:'1 · About Me',t:'Role & Contribution',p:['Design-first thinking across product, digital, physical and entrepreneurial design. Value brought: energy, ideas and action.'],l:['Strengths: ideation, calculated risks, pitching, public speaking, first-principles thinking','Owns early-stage innovation: discovery, concepts, rapid prototyping, user testing','Doesn’t want to own: managing people, CEO/PM duties, admin, finance, daily operations, sales as primary role']},
-{k:'2.1 · Process',t:'Past, Present, Future',p:['Understand the past, interpret the present, design for the future.'],l:['<b>Past:</b> what was tried, what worked, what failed, and why','<b>Present:</b> why it’s happening now; limits and opportunities','<b>Future:</b> where things are heading; likely scenarios','Envision a compelling solution, then launch a practical MVP and iterate with real people']},
-{k:'2.2–2.3',t:'Collaboration & Communication',p:['Autonomous, action-oriented. Draft a direction first, then invite challenge and critique; keep ownership of the direction.'],l:['Prefers initiative over permission; may move before fully communicating','Communication: <b>Problem → Proposed solution → Next step</b>','Prefers direct messages, texts and calls; email for formal items','Communication should create movement, not noise']},
-{k:'2.4–2.5',t:'Feedback & Decisions',p:['Don’t just tell me what’s wrong. Show me how we can make it better.'],l:['Wants brutally honest, evidence-backed feedback','Decision authority follows domain ownership','CEO: business direction, strategy, finances. Angel Designer: design, ideation, prototyping, product design','Shared decisions discussed collaboratively; CEO has final say if unresolved']},
-{k:'2.6–2.7',t:'Work Environment & Expectations',p:['Results-oriented, not time-oriented. Flexible hours; remote or in person (in person preferred when practical).'],l:['Meetings need a clear purpose','Collaborators are proactive, courageous, accountable and mission-driven','They take initiative, admit mistakes, take calculated risks and bring original ideas','Low hierarchy, high ownership, equals regardless of title']},
-{k:'3.1–3.4',t:'Motivation, Structure & Risk',p:['Motivated by creating things that don’t exist yet, blue-ocean ideas and meaningful impact.'],l:['Basic structure (check-ins) plus freedom to choose approach','Prioritises by impact, value and effort; no heavy frameworks','Comfortable starting with little figured out; experiments cheaply','Failure is feedback and part of succeeding']},
-{k:'3.5–3.6',t:'Foresight & Compelling Solutions',p:['Creativity rooted in foresight, not guesswork. Open to combining ideas from unrelated industries.'],l:['A compelling solution makes people think “we didn’t even think about that”','Challenge the obvious: if the apple is too red, maybe purple is better','Best solutions are often surprisingly simple']},
-{k:'3.7–3.9',t:'Quality, Validation & Constraints',p:['Constraints are creative opportunities, not excuses.'],l:['<b>Quality:</b> taste, craftsmanship, detail and a distinct human touch','<b>Validation:</b> build something tangible, then test genuine willingness to pay','<b>Constraints:</b> the more the better; no budget means more creativity']},
-{k:'4 · Ownership',t:'Ownership, Disagreement & Trust',p:['Treat what you own like it’s your baby: nurture it until it grows.'],l:['Involve me when you’ve exhausted obvious approaches','Disagreements: open debate and evidence first, then CEO’s final decision','Trust: vulnerability both ways, behaviour over words, and faith']},
-{k:'5 · CEO',t:'Working With the CEO',p:['An extension of the CEO’s capabilities: “If the CEO wants to walk, I’ll help them fly.”'],l:['Wants a CEO who is radically open-minded, values design, challenges and welcomes challenge','A creative partner and idea bank, not an executor of a fixed concept','High-level, founder-like focus on creative direction and vision','Under pressure: more focused and decisive','Best support is proactive: don’t wait to be asked']},
-{k:'6 · Values',t:'Non-Negotiables & Principles',p:['Rather hear an uncomfortable truth than a comfortable lie.'],l:['<b>Seven values:</b> Transparency · Integrity · Faith · Ownership · Creativity · Autonomy · Freedom','Frustrated by broken commitments and people-pleasing','<b>Principles:</b> never ask permission, always ask forgiveness; be maximally curious and truth-seeking; let the Holy Spirit lead']}
-]}};
-const AGR=`~ Angel Designer
-% COLLABORATIVE PARTICIPATION AND MUTUAL SUPPORT AGREEMENT
-~ Preliminary Working Draft
-~ Status: Discussion draft. Subject to mutual agreement, completion of outstanding details, and appropriate legal review.
-# PART I — GENERAL AGREEMENT
-## ARTICLE 1 — PARTIES AND DEFINITIONS
-### 1.1 Parties
-This Agreement is proposed between:
-CG Chen Proposed Role: Co-Founder and Chief Executive Officer (CEO).
-Jaywhy Kim Role: Angel Designer.
-Other Founders and Contributors: To be determined.
-Venture Name: Revival in TO (working name).
-Legal Entity: To be determined.
-### 1.2 Definitions
-- Venture: Revival in TO and its associated activities, initiatives, programs, products, services, and operations.
-- Company or Organization: The legal entity established to operate the Venture.
-- Founder: An individual formally recognized as a founder of the Venture.
-- Angel Designer: An individual contributing design expertise, strategic guidance, design-thinking capabilities, collaborative problem-solving, and hands-on design support.
-- Contribution: Any expertise, work, resources, relationships, introductions, funding assistance, or other support provided to the Venture or another party.
-- Mutual Support: The collaborative exchange of value, expertise, opportunities, resources, and assistance between the parties.
-- Effective Date: The date this Agreement takes effect, as agreed by the parties.
-The Angel Designer role is independent of whether the individual is also formally recognized as a Co-Founder. Any additional designation may be agreed upon separately.
-## ARTICLE 2 — PURPOSE AND VISION
-### 2.1 Purpose
-Revival in TO is currently envisioned as a community-focused initiative.
-Its specific mission, objectives, activities, and operating model will be established by the parties.
-Mission and Purpose:
-[To be completed.]
-### 2.2 Vision
-The parties intend to bring together complementary skills, experience, expertise, resources, networks, and opportunities to develop and grow Revival in TO.
-The relationship is intended to encourage collaboration, creativity, mutual support, and value creation.
-### 2.3 Activities
-Potential activities may include:
-- Community development and engagement.
-- Community programs and initiatives.
-- Development of products, services, or experiences.
-- Partnerships and collaborations.
-- Fundraising and grant applications.
-- Sponsorships and other funding initiatives.
-- Other activities that advance the Venture’s mission.
-## ARTICLE 3 — ROLES AND CONTRIBUTIONS
-### 3.1 CG Chen — Co-Founder and CEO
-CG Chen leads Revival in TO and oversees its overall direction and activities.
-Her responsibilities may include:
-- Defining and advancing the Venture’s mission and strategy.
-- Leading organizational development and operations.
-- Managing relationships with stakeholders, partners, and collaborators.
-- Overseeing fundraising, grants, sponsorships, and financial planning.
-- Coordinating the founding team and contributors.
-- Making operational decisions within her agreed authority.
-- Representing the Venture externally.
-- Identifying opportunities and guiding the Venture’s development.
-The specific responsibilities and authority of the CEO will be established as the Venture develops.
-### 3.2 Jaywhy Kim — Angel Designer
-The Angel Designer contributes design expertise, strategic guidance, design-thinking capabilities, collaborative problem-solving, and hands-on design support.
-The arrangement is conceptually comparable to an angel investor relationship, except that the primary contribution is design expertise and services rather than cash.
-An angel investor may contribute capital, strategic perspective, experience, connections, and support to an early-stage venture.
-The Angel Designer contributes through the equivalent provision of design resources, strategic design expertise, experience, and hands-on collaboration.
-Contributions may include:
-Design and Strategic Support
-- Strategic design guidance and problem-solving.
-- Applying design-thinking methodologies to explore and solve challenges.
-- Collaborative development and evaluation of ideas and opportunities.
-- Hands-on design work and execution where appropriate.
-- Creative direction, feedback, and alternative perspectives.
-- Challenging assumptions and identifying new approaches.
-- Helping shape the Venture’s direction through design expertise and experience.
-Networks and Relationships
-- Making introductions to relevant people and organizations.
-- Sharing professional and industry connections.
-- Connecting the Venture with potential partners, collaborators, and supporters.
-- Helping expand professional networks.
-- Identifying opportunities through existing relationships.
-Funding and Business Development
-- Helping identify potential grants and funding opportunities.
-- Making introductions to potential funders, sponsors, and investors where appropriate.
-- Supporting fundraising strategies and initiatives.
-- Sharing business development opportunities.
-- Helping develop partnerships and collaborations.
-- Providing strategic input on funding proposals, presentations, and initiatives.
-Knowledge and Resources
-- Sharing relevant expertise and experience.
-- Providing access to useful tools, resources, and information where appropriate.
-- Sharing learning, insights, and opportunities.
-- Helping address challenges.
-- Collaborating on new ideas and initiatives.
-Other Contributions
-The Angel Designer may contribute in other ways where mutually beneficial opportunities or needs arise.
-The contribution is not restricted to a predetermined product, service, or set of design deliverables.
-### 3.3 Other Founders and Contributors
-The number and identity of the initial founders will be determined by CG Chen.
-Additional founders, advisors, employees, contractors, partners, and other contributors may be engaged as the Venture develops.
-Their roles, responsibilities, and participation arrangements will be established separately.
-## ARTICLE 4 — MUTUAL SUPPORT AND RECIPROCITY
-### 4.1 Guiding Principle
-The relationship is based on mutual support and value creation.
-The fundamental principle is:
-How can I help you, and how can you help me?
-The parties intend to contribute their respective skills, expertise, relationships, resources, and opportunities in ways that benefit one another and advance Revival in TO.
-### 4.2 Flexible Contributions
-Contributions are not limited to a predefined list of responsibilities or deliverables.
-The parties may support one another through:
-- Professional expertise.
-- Strategic advice.
-- Design and creative services.
-- Networking and introductions.
-- Fundraising assistance.
-- Business development.
-- Knowledge and resource sharing.
-- Collaborative projects.
-- Access to opportunities.
-- Other mutually beneficial contributions.
-### 4.3 Recognition and Reciprocity
-Contributions may be recognized or reciprocated in different ways, depending on the circumstances and what the parties mutually agree upon.
-Potential arrangements include:
-- Equity or ownership participation, where legally applicable.
-- Salary or other compensation.
-- Bartering or exchange of services.
-- Reciprocal professional support.
-- Access to networks, resources, and opportunities.
-- Introductions and relationship-building.
-- Collaborative projects or partnerships.
-- Other mutually beneficial arrangements.
-There is no automatic entitlement to a specific payment, equity percentage, or reciprocal service unless separately agreed upon.
-### 4.4 No Fixed Transactional Requirement
-The parties do not intend for every contribution to be measured in hours, assigned a monetary value, or converted into a financial obligation.
-Some contributions may be informal acts of mutual support, while others may warrant a more formal compensation or exchange arrangement.
-Where a specific financial, ownership, or contractual commitment is intended, it should be documented separately.
-## ARTICLE 5 — COMPENSATION AND FINANCIAL ARRANGEMENTS
-### 5.1 General Principle
-Financial and ownership arrangements remain preliminary and flexible until mutually discussed, agreed upon, and appropriately documented.
-The parties acknowledge that the appropriate arrangement may differ depending on whether Revival in TO operates as a for-profit corporation or nonprofit organization.
-### 5.2 For-Profit Alternative
-If the Venture operates as a for-profit corporation, equity may be considered in recognition of the Angel Designer’s contributions and the value brought to the Venture.
-Potential arrangements include:
-- Equity in exchange for design expertise and services.
-- Equity reflecting strategic and hands-on contributions.
-- Payment for separately agreed services.
-- Bartering or reciprocal service arrangements.
-- Other mutually agreed financial or non-financial arrangements.
-The equity percentage, valuation, share structure, issuance terms, and associated rights will be discussed and documented separately.
-No specific equity percentage or salary is established by this preliminary Agreement.
-### 5.3 Nonprofit Alternative
-If the Venture operates as a nonprofit organization, salary or service compensation may be considered in recognition of the Angel Designer’s contributions.
-Potential arrangements include:
-- Salary funded through grants.
-- Compensation supported by donations, sponsorships, or other available organizational resources.
-- Project-based or service-based compensation.
-- Reimbursement of authorized expenses.
-- Bartering or other arrangements where lawful and appropriate.
-- Other mutually agreed arrangements consistent with nonprofit requirements.
-Compensation will depend on available funding, grant conditions, approved budgets, and appropriate organizational approval.
-There is no guarantee of salary before funding is available and the compensation arrangement has been properly approved.
-### 5.4 Other Financial Contributions
-Any personal financial contributions made by a party must be discussed and documented appropriately.
-Potential arrangements include:
-- Loans.
-- Investments, where legally applicable.
-- Donations, where appropriate.
-- Reimbursable expenses.
-- Other mutually agreed arrangements.
-No personal financial contribution automatically creates ownership or repayment rights unless documented accordingly.
-### 5.5 Expenses
-Reasonable expenses incurred on behalf of the Venture may be reimbursed where:
-- They relate to Venture activities.
-- They are appropriately documented.
-- They are approved under the applicable expense policy.
-- Funding and legal requirements permit reimbursement.
-## ARTICLE 6 — TIME COMMITMENT AND FLEXIBILITY
-### 6.1 Flexible Participation
-The relationship is intended to remain flexible.
-Contributions will depend on:
-- The needs of the Venture.
-- The responsibilities mutually agreed upon.
-- Individual availability and capacity.
-- Mutual priorities and opportunities.
-### 6.2 No Predetermined Full-Time Commitment
-There is no predetermined full-time commitment or fixed weekly number of hours.
-Neither party is automatically required to provide unlimited services or dedicate a specific amount of time to the Venture.
-### 6.3 Changing Responsibilities
-The parties may revisit their responsibilities and working arrangements as the Venture develops.
-Specific projects, responsibilities, or deliverables may be agreed upon separately when needed.
-## ARTICLE 7 — MANAGEMENT AND DECISION-MAKING
-### 7.1 Leadership
-CG Chen will lead the Venture as CEO, subject to the authority and limitations established through the applicable legal structure and governance arrangements.
-### 7.2 Operational Decisions
-Ordinary operational decisions will generally be overseen by the CEO.
-The parties may establish financial and operational approval limits.
-### 7.3 Strategic Collaboration
-The parties intend to collaborate on strategic opportunities, challenges, and decisions where their respective expertise and perspectives can contribute value.
-The Angel Designer may participate in strategic discussions, particularly those involving design, innovation, problem-solving, partnerships, and business development.
-### 7.4 Important Decisions
-The parties will determine which matters require additional approval or consultation.
-Potential matters include:
-- Changes to the Venture’s mission or purpose.
-- Adding or removing founders.
-- Major financial commitments.
-- External financing or investment.
-- Significant compensation arrangements.
-- Major partnerships.
-- Changes to the legal structure.
-- Sale or dissolution of the Venture.
-- Significant intellectual property transactions.
-Formal voting, shareholder, board, and approval rights will depend on the selected legal structure and applicable agreements.
-### 7.5 Disagreements
-The parties agree to communicate openly and attempt to resolve disagreements through good-faith discussion.
-Where necessary, they may agree to mediation or another dispute resolution process.
-## ARTICLE 8 — FUNDING AND FINANCIAL MANAGEMENT
-### 8.1 Potential Funding Sources
-Depending on the selected legal structure, the Venture may pursue:
-- Revenue from products or services.
-- Government and private grants.
-- Donations.
-- Sponsorships.
-- Partnerships.
-- Investments.
-- Loans.
-- Other lawful funding sources.
-### 8.2 Fundraising Collaboration
-The parties may support fundraising through research, introductions, strategic advice, proposal development, presentations, relationship-building, and other mutually agreed activities.
-No party guarantees that a funding opportunity, introduction, grant, or investment will result in funding.
-### 8.3 Financial Records
-The Company or Organization will maintain appropriate financial records, accounts, and documentation.
-### 8.4 Financial Transparency
-The parties will establish appropriate access to financial information based on their roles, responsibilities, and legal rights.
-### 8.5 Use of Funds
-All funding must be used in accordance with applicable laws, contractual obligations, grant conditions, and the Venture’s approved purposes.
-For a nonprofit, organizational funds and surplus must remain dedicated to its nonprofit purposes.
-## ARTICLE 9 — INTELLECTUAL PROPERTY
-### 9.1 Venture Intellectual Property
-The parties will establish appropriate ownership and usage rights for intellectual property created specifically for the Venture.
-### 9.2 Design Contributions
-Design work, concepts, prototypes, research, documentation, visual assets, and other materials created for the Venture will be handled according to the applicable written agreements and legal requirements.
-### 9.3 Pre-Existing Intellectual Property
-Tools, templates, frameworks, methods, processes, and other materials owned or independently developed by a party before contributing to the Venture will remain that party’s property unless otherwise agreed in writing.
-Where these materials are used by the Venture, the parties will establish an appropriate licence or permission.
-### 9.4 Third-Party Materials
-The parties will respect applicable third-party intellectual property rights, including software licences, fonts, images, stock assets, open-source materials, and other licensed content.
-### 9.5 Separate Documentation
-Any necessary intellectual property assignment, licence, or ownership arrangement may be documented separately.
-## ARTICLE 10 — CONFIDENTIALITY
-### 10.1 Confidential Information
-Confidential information may include:
-- Business plans and strategies.
-- Financial information.
-- Product and service concepts.
-- Designs and prototypes.
-- Research and development.
-- Customer and partner information.
-- Grant and fundraising information.
-- Internal communications.
-- Proprietary processes and materials.
-### 10.2 Confidentiality Obligations
-Each party agrees to protect confidential information and not disclose or use it outside the purposes of the Venture without appropriate authorization.
-### 10.3 Exceptions
-Confidentiality obligations do not apply to information that:
-- Is publicly available through no breach of this Agreement.
-- Was lawfully known before disclosure.
-- Is independently developed without using confidential information.
-- Must be disclosed by law or a lawful authority.
-### 10.4 Duration
-Confidentiality obligations will continue after a party’s participation ends, subject to applicable law and the nature of the information.
-## ARTICLE 11 — DEPARTURE AND CHANGES IN PARTICIPATION
-### 11.1 Voluntary Departure
-A party may discontinue their participation by providing reasonable notice and communicating their intention to the other parties.
-The parties may establish specific notice periods where appropriate.
-### 11.2 Changes in Availability
-If a party’s availability or circumstances change, the parties will discuss how responsibilities and contributions may be adjusted.
-### 11.3 Inability to Participate
-If a party becomes unable to participate due to illness, incapacity, or other circumstances, the parties will discuss an appropriate temporary or permanent arrangement.
-### 11.4 Consequences of Departure
-Any outstanding compensation, equity, intellectual property, expenses, confidentiality obligations, or other commitments will be handled according to the applicable agreements and legal requirements.
-### 11.5 Future Arrangements
-The parties may agree to modify or conclude their collaborative relationship as the Venture evolves.
-## ARTICLE 12 — EQUITY AND OWNERSHIP
-This Article applies only if the Venture operates as a for-profit corporation.
-### 12.1 Preliminary Equity Considerations
-Equity may be considered as a way of recognizing contributions to the Venture.
-No specific equity allocation is established by this Agreement.
-### 12.2 Angel Designer Equity
-The parties may negotiate an equity interest for the Angel Designer in recognition of design expertise, strategic support, hands-on work, and other agreed contributions.
-### 12.3 Equity Documentation
-Any equity arrangement must be documented separately, including:
-- Percentage ownership.
-- Share class.
-- Consideration and valuation.
-- Issuance and payment terms.
-- Voting and shareholder rights.
-- Vesting, if applicable.
-- Transfer restrictions.
-- Dilution and future share issuance.
-### 12.4 Future Investors and Participants
-Future founders, investors, employees, and other participants may receive equity through appropriate corporate approvals and documentation.
-### 12.5 Exit and Transfer
-Share transfers, company sales, buybacks, and other ownership changes will be governed by the applicable corporate and shareholder documents.
-## ARTICLE 13 — NONPROFIT GOVERNANCE AND COMPENSATION
-This Article applies only if the Venture operates as a nonprofit organization.
-### 13.1 Organizational Structure
-The organization will operate according to its applicable incorporating statute, articles, bylaws, and governance policies.
-### 13.2 Governance
-The parties will determine:
-- Board composition.
-- Number of directors.
-- Appointment and removal procedures.
-- Membership structure, if applicable.
-- Voting and approval requirements.
-- Officer responsibilities.
-- Reporting and governance procedures.
-### 13.3 Angel Designer Compensation
-The Angel Designer may receive salary or approved service compensation for legitimate services provided to the organization.
-The amount, payment frequency, and arrangement will be determined separately, subject to available funding, grant restrictions, approved budgets, and appropriate approval.
-### 13.4 Conflict of Interest
-Any person with a financial or personal interest in an organizational decision must disclose that interest and follow the applicable conflict-of-interest procedures.
-### 13.5 Organizational Assets
-Organizational assets and surplus must be used to further the organization’s nonprofit purposes.
-No founder, member, director, or officer may receive a distribution of organizational surplus as an ownership return, except as permitted by applicable law.
-Reasonable compensation for legitimate services and reimbursement of authorized expenses may be permitted under applicable requirements.
-### 13.6 Dissolution
-Upon dissolution, remaining assets must be distributed in accordance with the organization’s governing documents and applicable law.
-## ARTICLE 14 — RECORDS AND COMMUNICATION
-### 14.1 Records
-The Venture will maintain appropriate records relating to:
-- Financial transactions.
-- Contracts and agreements.
-- Intellectual property.
-- Funding and grants.
-- Corporate or organizational decisions.
-- Material operational activities.
-### 14.2 Communication
-The parties agree to maintain open communication regarding:
-- Opportunities and challenges.
-- Support needed and available.
-- Contributions and expectations.
-- Changes in responsibilities or availability.
-- Financial or compensation arrangements.
-- Important decisions.
-### 14.3 Written Approvals
-Material financial, ownership, or legal commitments should be documented in writing.
-## ARTICLE 15 — NOTICES AND DISPUTE RESOLUTION
-### 15.1 Notices
-Formal notices will be delivered using the agreed email addresses or other contact details.
-### 15.2 Good-Faith Resolution
-The parties will first attempt to resolve disputes through direct communication and good-faith discussion.
-### 15.3 Mediation
-If a dispute cannot be resolved, the parties may agree to mediation before pursuing litigation.
-### 15.4 Governing Law
-This Agreement is intended to be governed by the laws of Ontario and the applicable laws of Canada, subject to the final legal structure and legal review.
-## ARTICLE 16 — GENERAL PROVISIONS
-### 16.1 Preliminary Nature
-This document is a working framework for discussion and does not establish an automatic entitlement to equity, salary, funding, services, or other compensation unless expressly agreed and documented.
-### 16.2 Separate Agreements
-Specific arrangements may be documented separately where necessary, including:
-- Shareholder agreements.
-- Equity issuance documents.
-- Employment agreements.
-- Service agreements.
-- Bartering agreements.
-- Intellectual property assignments or licences.
-- Funding agreements.
-- Partnership agreements.
-### 16.3 Amendments
-Any formal amendment to this Agreement must be documented in writing and approved by the relevant parties.
-### 16.4 Entire Agreement
-Once finalized and signed, this Agreement and its completed schedules will represent the agreement between the parties concerning its subject matter, subject to any separately executed documents.
-### 16.5 Severability
-If any provision is found unenforceable, the remaining provisions will continue to apply to the extent legally permitted.
-### 16.6 Independent Advice
-Each party may obtain independent legal, financial, and tax advice before entering into binding arrangements.
-### 16.7 Electronic Signatures
-This Agreement may be signed electronically where legally permitted.
-### 16.8 Effective Date
-Effective Date: [To be completed.]
-# PART II — ALTERNATIVE LEGAL STRUCTURES
-Only one of the following schedules will be selected and completed.
-## SCHEDULE A — FOR-PROFIT CORPORATION
-### A1. Corporate Information
-Legal corporate name: [To be completed]
-Jurisdiction of incorporation: [To be completed]
-Corporation number: [To be completed]
-Date of incorporation: [To be completed]
-Registered office: [To be completed]
-### A2. Ownership and Capitalization
-- CG Chen — Ownership Percentage: [To be determined]; Share Class: [To be determined]
-- Jaywhy Kim / Angel Designer — Ownership Percentage: [To be negotiated]; Share Class: [To be determined]
-- Other shareholders — Ownership Percentage: [To be determined]; Share Class: [To be determined]
-### A3. Angel Designer Equity
-The parties may agree that the Angel Designer receives equity in recognition of contributions to the Venture.
-Agreed percentage: [To be negotiated]
-Share class: [To be determined]
-Valuation and consideration: [To be determined]
-Issuance date: [To be determined]
-Vesting or milestones: [To be determined]
-Additional rights: [To be determined]
-### A4. Future Equity and Investment
-The parties will determine how future investors, founders, employees, and other participants may receive equity.
-Applicable dilution, pre-emptive rights, and shareholder protections will be documented separately.
-### A5. Compensation and Bartering
-The parties may agree on additional compensation, paid services, bartering, or other reciprocal arrangements beyond the initial Angel Designer contribution.
-Any arrangement involving the corporation must be appropriately documented and approved.
-### A6. Profit Distribution and Exit
-Dividends, distributions, transfers, and sale proceeds will be governed by applicable corporate law and shareholder agreements.
-No distribution or financial return is guaranteed.
-## SCHEDULE B — NONPROFIT ORGANIZATION
-### B1. Organizational Information
-Legal organizational name: [To be completed]
-Jurisdiction of incorporation: [To be completed]
-Corporate number: [To be completed]
-Date of incorporation: [To be completed]
-Registered office: [To be completed]
-Nonprofit purpose: [To be completed]
-Charitable status: [To be determined]
-### B2. Governance
-The organization will establish its board, membership structure, appointment procedures, voting rights, and officer responsibilities in accordance with applicable law and its governing documents.
-### B3. Angel Designer Compensation
-The Angel Designer may receive salary or approved service compensation for contributions to the organization.
-Amount or rate: [To be determined]
-Payment frequency: [To be determined]
-Employment or service arrangement: [To be determined]
-Start date: [To be determined]
-Funding source: [To be determined]
-Review process: [To be determined]
-Compensation is subject to available resources, grant conditions, approved budgets, appropriate approval, and applicable law.
-### B4. Grants and Funding
-The organization may pursue grants, donations, sponsorships, partnerships, and permitted revenue-generating activities.
-All funding must be used according to the organization’s purposes and applicable restrictions.
-### B5. Mutual Support and Bartering
-The parties may explore mutually beneficial exchanges of expertise, resources, and services where appropriate.
-Any arrangement involving the nonprofit must comply with applicable nonprofit, tax, grant, and conflict-of-interest requirements.
-### B6. Organizational Assets and Surplus
-The organization’s assets and surplus must remain dedicated to its nonprofit purposes.
-No ownership distributions may be made to founders or members.
-Reasonable compensation and expense reimbursement may be permitted in accordance with applicable law and governance requirements.
-### B7. Dissolution
-Remaining assets upon dissolution must be distributed in accordance with the organization’s governing documents and applicable law.
-# PART III — COMPLETION AND SIGNATURES
-## ATTACHMENTS 1 AND 2 — PARTY INFORMATION AND SELECTED STRUCTURE
-Use Sign & fill to complete the details below: legal names, addresses, emails, selected legal structure (for-profit corporation or nonprofit organization), legal entity name and effective date.
-@details
-## SIGNATURES
-@sig
-# GUIDING PRINCIPLE
-The fundamental principle of this relationship is:
-How can I help you, and how can you help me?
-The parties intend to bring their respective skills, expertise, relationships, resources, and opportunities together to create value for one another and advance Revival in TO.
-The relationship should encourage initiative, generosity, creativity, transparency, collaboration, and flexibility without imposing unnecessary restrictions or predetermined commitments.`;
-let mode='p',dk='a',i=0;
-const slidesEl=$('#slides'),docEl=$('#doc');
-const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const F={sigs:{},f:{},p:{}};
-const JK_SIG='';/* paste Jaywhy's signature PNG data URL here, e.g. 'data:image/png;base64,...' */
-const SIGNERS=[['cg','CG Chen — Co-Founder & CEO'],['jk','Jaywhy Kim — Angel Designer'],['ot','Other Founder or Authorised Rep.']];
-const sigHTML=()=>`<div class="sig">${SIGNERS.map(([k,n])=>{const g=F.sigs[k];return `<div>${g?`<img src="${g.img}" alt="signature">`:''}<span>${n}${g?`<br>${esc(g.name)}`:''}</span>${g?'Signed '+g.date:'Signature / Date'}</div>`}).join('')}</div>`;
-const dv=k=>esc(F.f[k])||'[To be completed]';
-const details=()=>`<h3>Party &amp; Structure Details</h3><p><b>Selected structure:</b> ${dv('st')}<br><b>Legal entity name:</b> ${dv('en')}<br><b>Effective date:</b> ${dv('ed')}</p>`+SIGNERS.filter(([k])=>F.p[k]).map(([k,n])=>`<p><b>${n}</b><br>Legal name: ${esc(F.p[k].n)}<br>Address: ${esc(F.p[k].a)||'[To be completed]'}<br>Email: ${esc(F.p[k].e)||'[To be completed]'}</p>`).join('');
-const list=l=>l?`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
-function build(){
-const d=D[dk];
-const cover=`<div class="card"><div class="k">${dk=='a'?'Agreement':'Profile'}</div><h1>${d.name}</h1><p style="margin-top:14px">${d.sub}</p><p class="quote">${d.q}</p></div>`;
-const cards=[cover,...d.s.map(s=>`<div class="card"><div class="k">${s.k}</div><h2>${s.t}</h2>${(s.p||[]).map(x=>`<p>${x}</p>`).join('')}${list(s.l)}${s.sig?sigHTML()+'<button class="cta" style="margin-top:22px" onclick="openSheet()">Sign &amp; fill</button>':''}</div>`)];
-slidesEl.innerHTML=cards.map(c=>`<section class="slide">${c}</section>`).join('');
-let h='<div class="paper">',ul=0;
-AGR.split('\n').forEach(l=>{const o=()=>{if(ul){h+='</ul>';ul=0}};
-if(l[0]=='-'&&l[1]==' '){if(!ul){h+='<ul>';ul=1}h+=`<li>${esc(l.slice(2))}</li>`;return}o();
-if(l.startsWith('@details'))h+=details();else if(l.startsWith('@sig'))h+=sigHTML();
-else if(l.startsWith('% '))h+=`<h1>${esc(l.slice(2))}</h1>`;
-else if(l.startsWith('~ '))h+=`<div class="st">${esc(l.slice(2))}</div>`;
-else if(l.startsWith('### '))h+=`<h4>${esc(l.slice(4))}</h4>`;
-else if(l.startsWith('## '))h+=`<h3>${esc(l.slice(3))}</h3>`;
-else if(l.startsWith('# '))h+=`<h2>${esc(l.slice(2))}</h2>`;
-else h+=`<p>${esc(l)}</p>`});
-h+='</div>';
-docEl.innerHTML=h;docEl.scrollTop=0;
+var cur=0,N=8,timers=[];
+function $(s){return document.querySelector(s)}function $$(s){return document.querySelectorAll(s)}
+function show(i){closeSheet();i=Math.max(0,Math.min(N-1,i));$$('.scr').forEach(function(s){s.classList.toggle('on',+s.dataset.n===i)});$$('#bar button').forEach(function(b){b.classList.toggle('on',+b.dataset.j===i)});cur=i;enter(i)}
+function go(d){show(d===-99?0:cur+d)}
+$$('#bar button').forEach(function(b){b.onclick=function(){show(+b.dataset.j)}});
+function openSheet(k){$$('.sheet').forEach(function(s){s.classList.remove('on')});$('#sh-'+k).classList.add('on');$('#scrim').classList.add('on')}
+function closeSheet(){var ph=$('#phone');ph.scrollTop=0;$$('.scr').forEach(function(x){x.scrollTop=0});if(document.activeElement)document.activeElement.blur();$$('.sheet').forEach(function(s){s.classList.remove('on')});$('#scrim').classList.remove('on')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+function clear(){timers.forEach(clearTimeout);timers=[]}
+function copyCode(){try{navigator.clipboard&&navigator.clipboard.writeText('SR742').catch(function(){})}catch(e){}var t=$('#copybtn span');t.textContent='Copied';timers.push(setTimeout(function(){t.textContent='Copy'},1500))}
+function enter(i){clear();
+ if(i===1){var m=$$('.mini'),btn=$('#joinbtn');btn.disabled=true;btn.textContent='Waiting for your team…';$('#teamstat').textContent='Waiting for your team…';m.forEach(function(e,k){e.classList.toggle('ok',k===0);if(k>0)timers.push(setTimeout(function(){e.classList.add('ok');if(k===m.length-1){btn.disabled=false;btn.textContent='Join team';$('#teamstat').textContent='All 4 joined · Tap to see the team'}},300+k*450))})}
+ if(i===3){$('#cam').classList.remove('ok');var n=$('#scannext');n.disabled=true;n.textContent='Scan the symbol to continue'}
+ if(i===4)resetHold();
 }
-function render(){
-const n=slidesEl.children.length;
-[...slidesEl.children].forEach((e,x)=>e.classList.toggle('on',x==i));
-$('#cnt').textContent=`${i+1} / ${n}`;
-$('#pv').disabled=i==0;$('#nx').disabled=i==n-1;
-slidesEl.style.display=mode=='p'?'':'none';
-docEl.style.display=mode=='d'?'block':'none';
-$('#pill').classList.toggle('hide',mode=='d');
-$('#tp').classList.toggle('on',mode=='p');$('#td').classList.toggle('on',mode=='d');
-$('#da').classList.toggle('on',dk=='a');$('#dw').classList.toggle('on',dk=='w');
-if(slidesEl.children[i])slidesEl.children[i].scrollTop=0;
-document.querySelector('.side').classList.toggle('hide',mode=='d');
-$('#dn').style.display=mode=='d'?'grid':'none';dnUp();
-}
-const go=n=>{const t=slidesEl.children.length;i=Math.max(0,Math.min(t-1,n));render()};
-$('#tp').onclick=()=>{mode='p';render()};
-$('#td').onclick=()=>{mode='d';render()};
-$('#da').onclick=()=>{dk='a';i=0;build();render()};
-$('#dw').onclick=()=>{dk='w';i=0;build();render()};
-$('#rs').onclick=()=>go(0);
-$('#pv').onclick=()=>go(i-1);
-$('#nx').onclick=()=>go(i+1);
-$('#cnt').onclick=function(){
-if(this.querySelector('input'))return;
-const t=slidesEl.children.length;
-this.innerHTML=`<input type="number" min="1" max="${t}" value="${i+1}" inputmode="numeric"> / ${t}`;
-const inp=this.querySelector('input');inp.focus();inp.select();
-const done=()=>{const v=parseInt(inp.value);if(!isNaN(v))i=Math.max(0,Math.min(t-1,v-1));render()};
-inp.onkeydown=e=>{if(e.key=='Enter')done();if(e.key=='Escape')render();e.stopPropagation()};
-inp.onblur=done;
-};
-document.addEventListener('keydown',e=>{if(mode!='p')return;if(e.key=='ArrowRight'||e.key=='PageDown')go(i+1);if(e.key=='ArrowLeft'||e.key=='PageUp')go(i-1);if(e.key=='Home')go(0)});
-let sx=null;
-$('#m').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-$('#m').addEventListener('touchend',e=>{if(sx===null||mode!='p')return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)go(i+(dx<0?1:-1));sx=null});
-
-let up=false;
-const dnUp=()=>{const r=docEl.scrollHeight-docEl.clientHeight-docEl.scrollTop;up=r<=docEl.clientHeight*.8+10&&docEl.scrollTop>0;
-$('#dn').innerHTML=up?'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6"/><path d="M6 13l6 6 6-6"/></svg>'};
-$('#dn').onclick=()=>up?docEl.scrollTo({top:0,behavior:'smooth'}):docEl.scrollBy({top:docEl.clientHeight*.8,behavior:'smooth'});
-docEl.addEventListener('scroll',dnUp);addEventListener('resize',dnUp);
-let sm='draw',drawn=false;
-function openSheet(){mode='d';render();step1();$('#ov').classList.add('on')}
-function closeSheet(){$('#ov').classList.remove('on')}
-$('#ov').onclick=e=>{if(e.target.id=='ov')closeSheet()};
-function pad(){drawn=false;const c=$('#pad'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.lineWidth=3;x.lineCap='round';x.strokeStyle='#111';let on=false;
-const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
-c.onpointerdown=e=>{on=drawn=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...p(e))};c.onpointermove=e=>{if(on){x.lineTo(...p(e));x.stroke()}};c.onpointerup=()=>on=false}
-function sigArea(){const a=$('#sa');
-if(sm=='draw'){a.innerHTML='<canvas id="pad" width="700" height="260"></canvas><div class="row"><button class="ghost" id="clr">Clear</button></div>';pad();$('#clr').onclick=pad}
-else if(sm=='type'){a.innerHTML='<input id="f_t" placeholder="Type your full name" style="font:italic 28px Snell Roundhand,Segoe Script,Brush Script MT,cursive">'}
-else a.innerHTML=`<img src="${JK_SIG}" style="height:80px;background:#fff;border-radius:8px;padding:6px">`;
-document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m==sm))}
-function getSig(){if(sm=='draw')return drawn?$('#pad').toDataURL('image/png'):null;
-if(sm=='saved')return JK_SIG;const t=$('#f_t').value.trim();if(!t)return null;
-const c=document.createElement('canvas');c.width=700;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,700,260);x.fillStyle='#111';x.font='italic 72px "Snell Roundhand","Segoe Script","Brush Script MT",cursive';x.textBaseline='middle';x.fillText(t,24,130,650);return c.toDataURL('image/png')}
-function step1(){sm='draw';const f=F.f;
-$('#sheet').innerHTML=`<h2>Sign &amp; fill</h2><p class="mu">Complete your details and sign. They appear in the Document tab.</p>
-<label>Signing as<select id="f_k">${SIGNERS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
-<label>Full legal name<input id="f_n" autocomplete="name"></label><label>Email<input id="f_e" type="email" autocomplete="email"></label><label>Address<input id="f_a" autocomplete="street-address"></label>
-<label>Legal structure<select id="f_s"><option value="">[To be completed]</option><option>For-profit corporation</option><option>Nonprofit organization</option></select></label>
-<label>Legal entity name<input id="f_en"></label><label>Effective date<input id="f_d" type="date"></label>
-<label>Signature</label><div class="seg"><button class="ghost" data-m="draw">Draw</button><button class="ghost" data-m="type">Type</button>${JK_SIG?'<button class="ghost" data-m="saved">Saved</button>':''}</div><div id="sa"></div>
-<label class="chk" style="margin-top:14px"><input type="checkbox" id="f_ok"> I agree to sign electronically</label><div class="err" id="err"></div>
-<div class="row"><button class="cta" id="f_go">Confirm signature</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>`;
-$('#f_s').value=f.st||'';$('#f_en').value=f.en||'';$('#f_d').value=f.ed||'';
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{sm=b.dataset.m;sigArea()});sigArea();
-$('#f_go').onclick=()=>{const k=$('#f_k').value,n=$('#f_n').value.trim(),g=getSig(),e=$('#err');
-if(!n)return e.textContent='Please enter your full legal name.';if(!g)return e.textContent='Please add your signature.';if(!$('#f_ok').checked)return e.textContent='Please tick the agreement box.';
-F.f={st:$('#f_s').value,en:$('#f_en').value.trim(),ed:$('#f_d').value};
-F.p[k]={n,a:$('#f_a').value.trim(),e:$('#f_e').value.trim()};
-F.sigs[k]={img:g,name:n,date:new Date().toLocaleDateString('en-CA')};
-build();render();step2()}}
-function step2(){const em='jaywhyk@gmail.com';
-$('#sheet').innerHTML=`<h2>Signature confirmed</h2><p class="mu">Download the signed PDF, then send it to this email address.</p>
-<label>Send the PDF to<input id="em" value="${em}" readonly></label>
-<div class="row"><button class="ghost" id="cp">Copy email</button><button class="cta" id="dl">Download PDF</button></div>
-<div class="row"><button class="ghost" id="more">Sign as another party</button><button class="ghost" onclick="closeSheet()">Close</button></div>`;
-$('#cp').onclick=()=>{const b=$('#cp'),ok=()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy email',1500)};
-navigator.clipboard?navigator.clipboard.writeText(em).then(ok,()=>{$('#em').select();document.execCommand('copy');ok()}):($('#em').select(),document.execCommand('copy'),ok())};
-$('#dl').onclick=makePDF;$('#more').onclick=step1}
-function makePDF(){if(!window.jspdf)return alert('PDF library failed to load. Check your connection and try again.');
-const d=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),M=56,mw=500;let y=64;
-const T=t=>t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace('☐','[ ]');
-const L=(t,sz,b,gap,ind)=>{d.setFont('times',b?'bold':'normal');d.setFontSize(sz);d.splitTextToSize(T(t),mw-(ind||0)).forEach(l=>{if(y>728){d.addPage();y=64}d.text(l,M+(ind||0),y);y+=sz*1.4});y+=gap||0};
-const a=D.a;L(a.name,18,1,2);L(a.sub,10,0,14);
-L('Party & Structure Details',12,1,2);L('Selected structure: '+(F.f.st||'[To be completed]'),11);L('Legal entity name: '+(F.f.en||'[To be completed]'),11);L('Effective date: '+(F.f.ed||'[To be completed]'),11,0,6);
-SIGNERS.filter(([k])=>F.p[k]).forEach(([k,n])=>{const p=F.p[k];L(n,11,1);L(`Legal name: ${p.n}   Email: ${p.e||'[To be completed]'}`,11);L('Address: '+(p.a||'[To be completed]'),11,0,6)});
-let stop=0;AGR.split('\n').forEach(l=>{if(stop||l[0]=='@')return;if(l.startsWith('# PART III')){stop=1;return}
-if(l.startsWith('% ')||l.startsWith('~ '))return;
-if(l.startsWith('# '))L(l.slice(2),14,1,4);else if(l.startsWith('## ')){y+=8;L(l.slice(3),12,1,2)}else if(l.startsWith('### '))L(l.slice(4),11,1,1);else if(l.startsWith('- '))L('• '+l.slice(2),11,0,2,12);else L(l,11,0,3)});
-y+=12;if(y>560){d.addPage();y=64}L('Signatures',13,1,8);
-SIGNERS.forEach(([k,n])=>{if(y>640){d.addPage();y=64}const g=F.sigs[k];if(g)d.addImage(g.img,'PNG',M,y,150,56);y+=60;d.line(M,y,M+260,y);y+=14;L(n+(g?' — '+g.name:''),11,1);L(g?'Signed '+g.date:'Date: ____________',10,0,14)});
-const n=d.getNumberOfPages();for(let q=1;q<=n;q++){d.setPage(q);d.setFontSize(9);d.setFont('times','normal');d.text(`Revival in TO — Page ${q} of ${n}`,306,760,{align:'center'})}
-d.save('Revival-in-TO-Agreement-Signed.pdf')}
-build();render();
-</script>
-</body>
-</html>
+function scan(){$('#cam').classList.add('ok');var n=$('#scannext');n.disabled=false;n.textContent='Continue'}
+var hold=null,start=0;
+function resetHold(){cancelAnimationFrame(hold);hold=null;$('#ring').classList.remove('done');$('#ringfill').style.setProperty('--p',0);$$('.av').forEach(function(a){a.classList.remove('ok')});var b=$('#holdbtn');b.textContent='Press and hold (3s)';b.disabled=false}
+function tick(){var p=Math.min(1,(Date.now()-start)/3000);$('#ringfill').style.setProperty('--p',p);$$('.av').forEach(function(a,k){a.classList.toggle('ok',p>=(k+1)/4.4)});if(p>=1){done();return}hold=requestAnimationFrame(tick)}
+function startHold(e){if(e.cancelable)e.preventDefault();if($('#ring').classList.contains('done')||hold)return;start=Date.now();$('#holdbtn').textContent='Keep holding…';hold=requestAnimationFrame(tick)}
+function endHold(){if(hold&&!$('#ring').classList.contains('done'))resetHold()}
+function done(){cancelAnimationFrame(hold);hold=null;$('#ring').classList.add('done');var b=$('#holdbtn');b.textContent='Unlocked';b.disabled=true;timers.push(setTimeout(function(){if(cur===4)go(1)},900))}
+var hb=$('#holdbtn');hb.addEventListener('pointerdown',function(e){hb.setPointerCapture&&hb.setPointerCapture(e.pointerId);startHold(e)});['pointerup','pointercancel','lostpointercapture'].forEach(function(t){hb.addEventListener(t,endHold)});hb.addEventListener('contextmenu',function(e){e.preventDefault()});
+$$('.heart').forEach(function(h){h.onclick=function(){var v=+h.dataset.v;$$('.heart').forEach(function(x){x.classList.toggle('on',+x.dataset.v<=v)});$('#ratemsg').textContent=v+' of 5 · Thank you'}});
+function saveRef(){var t=$('#reftext').value.trim();$('#refsub').textContent=t?'Saved · Private':'Private · Tap to write';closeSheet()}
+function sendTesti(){var b=$('#sh-testimonial .b');b.textContent='Thank you';timers.push(setTimeout(function(){b.textContent='Send';closeSheet()},900))}
+show(0);
+</script></body></html>
